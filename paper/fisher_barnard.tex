@@ -1,0 +1,1052 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1.04in,top=1.05in,bottom=1.05in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,xcolor,graphicx}
+\definecolor{ink}{HTML}{164C60}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={When Fisher's exact test beats pooled Barnard testing}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\sfN}{\overline\Phi}
+
+\newcommand{\logit}{\operatorname{logit}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\B}{\mathcal B}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength\parindent{1.3em}
+\setlength\emergencystretch{1em}
+\raggedbottom
+\title[When Fisher's exact test beats pooled Barnard testing]{When Fisher's exact test beats pooled Barnard testing}
+\date{Research draft, December 20, 2026}
+\begin{document}
+\begin{abstract}
+When two groups have equal size, does the pooled version of Barnard's
+exact test always detect a difference at least as often as Fisher's
+exact test? Several manuals say it does. We prove that the ordering
+eventually runs the other way. At any fixed conventional level, once
+both groups are large enough, Fisher has greater power simultaneously
+at every pair of distinct rates bounded away from zero and one.
+The conclusion holds for arbitrary group sizes, even if one group grows
+much faster. Rare outcomes under the null force Barnard's critical value
+up even when both true rates are near one half. We identify the limiting
+cutoff, the local power loss and the leading log ratio of miss probabilities.
+A Lean 4 proof certifies a finite balanced power gap above 12.56 percentage
+points at level $10^{-4}$. We give separate finite examples at 5\%.
+A numerical issue has a different consequence. In two tested versions of
+SciPy, the default call on groups of 50 and 200 rejects a true null at
+least 9.18\% of the time at a nominal 5\%.
+\end{abstract}
+\maketitle
+
+\section{Does unconditional testing always help?}
+Imagine repeating a comparison at the same two underlying success rates.
+The probability of detecting a genuine difference is the test's power.
+A smaller $p$-value for one observed table cannot establish greater power.
+Our comparisons sum probabilities over outcomes, or bound these sums.
+
+Suissa and Shuster \cite{SS} report uniform superiority of their exact
+$Z$ test for equal group sizes 10 through 150 and levels $.01,.025,.05$.
+They explicitly delimit the calculation. The broader belief entered the
+literature. Mehta and Senchaudhuri \cite{MS} argue that the cost of conditioning
+dominates in $2\times2$ tables. Kang and Ahn \cite{KA} describe the equal-size
+advantage as well known, while documenting reversals under extreme imbalance.
+Schlag \cite{Sch} notes the finite scope of the evidence.
+SciPy's \code{barnard\_exact} documentation explicitly asserts uniform
+superiority \cite{Sci}. The R package \code{Exact} and Apache Commons Statistics
+state the balanced version for the pooled statistic \cite{R,Java}.
+We test this generalization. Our examples leave the 1985 numerical range intact.
+
+\smallskip
+\noindent\textbf{Two separate findings.}
+The mathematical comparison uses exact maximization throughout.
+Section~\ref{sec:finite} gives finite counterexamples.
+Sections~\ref{sec:poisson}--\ref{sec:power} prove an eventual reversal
+at every fixed level in the ranges specified below.
+Section~\ref{sec:small} treats shrinking levels.
+Section~\ref{sec:software} audits the numerical maximization in SciPy.
+An underestimated $p$-value can make the implemented procedure appear more
+powerful by spending more than its permitted false-positive probability.
+
+\subsection*{Definitions}
+Let $X\sim\Bin(m,p_1)$ and $Y\sim\Bin(n,p_2)$ be independent.
+Write $N=m+n$, $r=m/N$, $v=r(1-r)$, $S=X+Y$ and
+\[
+ D=X-rS,\qquad Z=\frac{D}{\sqrt{v S(1-S/N)}}.
+\]
+Set $Z=0$ at $S=0,N$. This is the pooled score statistic. For a one-sided
+alternative $p_1>p_2$ use $T=Z$ and $h=1$. For a two-sided alternative use
+$T=|Z|$ and $h=2$. Write $\PP_u$ for the common-rate null $p_1=p_2=u$.
+The ideal pooled Barnard test $\B$ rejects when
+\[
+ p_B=\sup_{0\le u\le1}\PP_u(T\ge T_{\rm obs})\le\alpha .
+\]
+Under the null and conditional on $S=s$, $X$ has probabilities
+$\binom m x\binom n{s-x}/\binom N s$. Fisher's test $\F$ uses the upper
+tail in the one-sided case, and the sum of probabilities no greater than the
+observed probability in the two-sided case, including ties. For $m=n$ this
+is the absolute-difference tail. All tests here are nonrandomized.
+Let $\Phi$ be the standard normal distribution function, $\sfN=1-\Phi$
+and $z=\Phi^{-1}(1-\alpha/h)$, with $0<\alpha<h/2$.
+
+Put
+\[
+ \theta=\logit p_1-\logit p_2,\qquad
+ \logit q=r\logit p_1+(1-r)\logit p_2,\qquad
+ V_*=Nv q(1-q).
+\]
+The rate $q$ removes the total count from the log likelihood ratio.
+Here $Nv=mn/(m+n)$ is between one half and one times the smaller sample size.
+
+\begin{theorem}[Uniform power reversal and miss ratio]\label{th:main}
+Fix $h$ and a compact subinterval of $0<\alpha<h/2$. There is a constant
+$C$ depending only on these choices such that for all positive integer
+group sizes and every level in the interval,
+\[
+ V_*\ge C\quad\Longrightarrow\quad
+ \PP_{p_1,p_2}(\F)>\PP_{p_1,p_2}(\B)
+\]
+for all $0<p_1,p_2<1$ in the specified direction. This includes equality
+of the two rates as a comparison of rejection probabilities.
+
+There is a continuous limiting cutoff $c_\alpha(a)$ for $0\le a\le1$
+with $\inf_{a,\alpha}(c_\alpha(a)-z)>0$ on this set of levels. Put
+$g_h(t,\mu)=\sfN(t-\mu)+(h-1)\sfN(t+\mu)$.
+\begin{enumerate}
+\item If both group sizes tend to infinity, $p_i\to p\in(0,1)$ and
+$\mu=\sqrt{Nv}(p_1-p_2)/\sqrt{p(1-p)}$ stays bounded, the powers are
+$g_h(z,\mu)+o(1)$ for $\F$ and $g_h(c_\alpha(r),\mu)+o(1)$ for $\B$.
+The gap stays bounded away from zero.
+\item If $V_*\to\infty$, $|\theta|\sqrt{V_*}\to\infty$ and
+$v|\theta|=o(\sqrt{V_*})$, then
+\[
+ \frac{\log\{\PP_{p_1,p_2}(\B^c)/\PP_{p_1,p_2}(\F^c)\}}
+ {|\theta|\sqrt{V_*}}=c_\alpha(r)-z+o(1).
+\]
+\end{enumerate}
+No allocation fraction need converge.
+\end{theorem}
+
+In particular Fisher wins throughout any fixed $[\eta,1-\eta]^2$ in the
+indicated direction once both samples are sufficiently large. For fixed
+distinct interior rates both tests detect the difference with probability
+tending to one. The ratio of miss probabilities grows exponentially in
+the square root of the smaller group size. The condition on $V_*$ matters.
+Section~\ref{sec:power} also exhibits a rare alternative where Barnard wins.
+
+The conclusion concerns one particular ordering of tables. For equal sizes
+the unpooled statistic is $Z/\sqrt{1-Z^2/N}$ with limiting values at the
+ends, so the same result applies. Barnard's CSM rule uses a different
+ordering. Boschloo's construction \cite{Bos} orders tables by a valid
+conditional $p$-value. Its unconditional $p$-value is bounded above by that
+conditional $p$-value by averaging conditional validity over $S$.
+This familiar containment argument remains valid for matched conventions.
+
+\section{Three finite power certificates}\label{sec:finite}
+In this section write $m=n$ and $d=X-Y$, so $Z=d/\sqrt{S(1-S/(2n))}$.
+The integer programs \code{verify.py} and \code{independent.py} check
+the finite bounds by separate implementations. Decimal values are rounded.
+
+\subsection*{A short counterexample with 42 observations per group}
+Take $\alpha=10^{-4}$, two-sided, and $(X,Y)=(13,0)$. Then
+\begin{align*}
+ p_F&=2\binom{42}{13}/\binom{84}{13}
+       =0.00008155466\ldots,\\
+ p_B&\ge 2^{-84}\sum_{i,j}\binom{42}i\binom{42}j
+       \mathbf 1\{0<s<84,\ 71(i-j)^2\ge13s(84-s)\}\\
+    &=0.00010725295\ldots ,
+\end{align*}
+where $s=i+j$. The lower bound evaluates just the common rate $1/2$.
+A slightly stronger witness gives the entire exact rejection region.
+At $(30,12)$ the null tail at $1/2$ exceeds $.00010725295$.
+All rejections must therefore lie in
+\[
+ E=\{(i,j):49(i-j)^2>9s(84-s)\}.
+\]
+We now show $\B=E$. For $s=0,\ldots,84$ set
+\[
+ C_s=\sum_{i+j=s,\ (i,j)\in E}\binom{42}i\binom{42}j,\qquad
+ A_s=\binom{84}s-10^4 C_s,\qquad B_s=\sum_{i=0}^s A_i.
+\]
+The certificate is just $B_{84}\ge0$ and
+$\sum_{i=0}^s B_i\ge0$ for $0\le s<84$. These 85 integer comparisons
+are checked in Lean and independently in Python. For $0\le u\le1/2$,
+$w_s=u^s(1-u)^{84-s}$ is decreasing and convex in the discrete sense.
+Thus
+\[
+ 1-10^4\PP_u(E)
+   =B_{84}w_{84}+\sum_{s=0}^{83} B_s(w_s-w_{s+1})\ge0
+\]
+by a second summation by parts, since $w_s-w_{s+1}$ is nonnegative
+and decreasing. Complement symmetry handles $u>1/2$. Every table
+in $E$ has its entire score tail in $E$, proving the equality.
+
+At $(p_1,p_2)=(.30,.001)$ exact summation gives
+\[
+ \PP(\F)=.4902406312997\ldots,\qquad
+ \PP(\B)=.3646293882437\ldots .
+\]
+The gain is $12.5611243056\ldots$ percentage points. Multiply each
+indicator by $\binom{42}i\binom{42}j3^i7^{42-i}999^{42-j}$ and divide
+the sum by $10^{168}$. The lower bound of $12.561124$ points also holds
+for any rule that rejects only when the pooled tail is valid at every
+common rate. Section~\ref{sec:formal} describes the formal verification.
+
+We evaluated all $43^2=1{,}849$ tables with the public default calls
+in each SciPy version in Section~\ref{sec:software}. Every decision
+at this level agreed with its mathematical counterpart. Fisher rejects
+676 tables and pooled Barnard rejects 700. Exactly four are Fisher-only,
+\[
+ (13,0),\quad (0,13),\quad (29,42),\quad (42,29).
+\]
+Each of the 28 Barnard-only tables has $Y\ge3$. Therefore for
+$.25\le p_1\le .35$ and $0<p_2\le .01$ the power advantage is at least
+\[
+ \min_{u\in\{.25,.35\}}\binom{42}{13}u^{13}(1-u)^{29}
+ (.99)^{42}-\binom{42}{3}(.01)^3>.0478 .
+\]
+Here the binomial point probability has a single maximum, and
+$\PP(Y\ge3)\le\EE\binom Y3$. Conversely at $(.71,.29)$ Fisher has
+power $.4252262\ldots$ and pooled Barnard has power $.5020018\ldots$.
+Thus even at one fixed balanced design and level, either test can win
+by more than seven percentage points. This also explains why counting
+rejected tables can misrepresent power.
+
+\subsection*{Conventional 5\% tests, both rates close to one half}
+The following construction avoids optimizing any nuisance parameter.
+The last column bounds Fisher's gain in rejection probability from below.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Test & $n$ per group & $(p_1,p_2)$ & $d_0$ & $w$ & $b^2$ & Gain\\
+\midrule
+One-sided & 6,800 & $(.507,.493)$ & 97 & 400 & $25/9$ & $>.0068$\\
+Two-sided & 149,000 & $(.502,.498)$ & 536 & 2,000 & $27/7$ & $>.0014$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+\textit{Fisher's region.} Fisher rejects for $d\ge d_0$, and also for
+$d\le-d_0$ in the two-sided case. To see this, draw $s$ balls without
+replacement from $n$ plus and $n$ minus balls. For $s\equiv d_0\pmod2$,
+the upper tail at $d_0$ increases towards the middle. Indeed put
+$x=(s+d_0)/2$, $y=s-x$. On adding two draws, probability enters the tail
+from difference $d_0-2$ and leaves from $d_0$. For $d_0\le s\le n-1$
+the ratio of entering to leaving mass is
+\[
+ \frac{x(n-x)}{(y+1)(n-y-1)}\ge 1,
+\]
+since the numerator minus the denominator is $(d_0-1)(n-s-1)$.
+The tail is zero below the feasible range, and the laws at $s$ and $2n-s$
+agree by symmetry. Opposite parity requires $d\ge d_0+1$, which implies
+$d\ge d_0$ one draw earlier. Hence it suffices to evaluate
+\[
+ h\sum_{j\ge (s+d_0)/2}\binom n j\binom n{s-j}/\binom{2n}s,
+ \qquad s=n-((n-d_0)\bmod 2).
+\]
+The results are below $.049841$ and $.049986$, respectively.
+
+\smallskip
+\noindent
+\textit{Barnard's region.} Under the null take $u=5/n$ or $10/n$,
+respectively. Use only $1\le s\le L$, with $L=30$ or $60$.
+A lower bound on $\PP_u(T\ge b)$ is
+\[
+ h\sum_{s=1}^L u^s(1-u)^{2n-s}
+   \sum_{2i-s\ge b\sqrt{s}}\binom n i\binom n{s-i}.
+\]
+It exceeds $.05185$ and $.05030$, respectively. Therefore $\B$ cannot
+reject when $T\le b$. Since $2nd_0^2\le b^2(n^2-w^2)$, on
+$|S-n|\le w$ every Barnard rejection is a Fisher rejection, while
+$d=d_0$ gives a strict gain. Under $(p,1-p)$, $n+d\sim\Bin(2n,p)$ and
+$\EE S=n$. Hoeffding's inequality bounds the power gain below by
+\[
+ \binom{2n}{n+d_0}p^{n+d_0}(1-p)^{n-d_0}-4e^{-w^2/n}.
+\]
+This proves both entries, using only the positive side for the gain.
+
+\section{Why the null distribution forces a larger cutoff}\label{sec:poisson}
+The null includes rates close to zero and one. Even when the actual rates
+are near one half, the unconditional critical value has to cover the whole
+null. Loh \cite{Loh} and Kang, Lee and Park \cite{KLP} studied related
+size bounds for asymptotic chi-square tests. Kang and Ahn \cite{KA}
+connected such bounds to power loss under extreme imbalance. We need a
+strict bound at every positive normal quantile, including for equal groups.
+
+Let $S_\lambda\sim\Pois(\lambda)$ and $K\mid S_\lambda=s\sim\Bin(s,a)$,
+where $a\in(0,1)$ is fixed. Write $V=a(1-a)$ and
+$W_a=(K-aS_\lambda)/\sqrt{V S_\lambda}$, set to zero at zero total.
+Define the worst strict tail
+\[
+ H_a(t)=\sup_{\lambda>0}
+ \begin{cases}
+ \max\{\PP(W_a>t),\PP(-W_a>t)\},&h=1,\\
+ \PP(|W_a|>t),&h=2 .
+ \end{cases}
+\]
+The two signs correspond to rare successes and rare failures.
+For $a=0,1$ use the same definition with
+$W_a=(S_\lambda-\lambda)/\sqrt{\lambda}$. The sign reversal at $a=1$
+has no effect on either definition. Write $\phi$ for the normal density
+and $\sfN=1-\Phi$.
+
+\begin{lemma}[Strict excess]\label{lem:excess}
+For every $0\le a\le1$ and every $t>0$,
+$H_a(t)>h\sfN(t)$.
+\end{lemma}
+\begin{proof}
+It suffices to prove that the sum of the two strict tails exceeds
+$2\sfN(t)$ for some $\lambda$. The larger tail then exceeds $\sfN(t)$.
+
+\smallskip\noindent\textit{Interior allocations.}
+First condition on $s$. Put $\sigma=\sqrt{sV}$ and let
+$\psi(x)=x-\lfloor x\rfloor-1/2$. The strict upper tail satisfies
+\begin{equation}\label{eq:local}
+ \PP(K>sa+t\sigma\mid s)=\sfN(t)+\frac{\phi(t)}{\sigma}
+ \left[\psi(sa+t\sigma)+\frac{(1-2a)(t^2-1)}6\right]+O_{a,t}(s^{-1}).
+\end{equation}
+To see this, at $u=(k-sa)/\sigma$, Stirling's expansion gives
+\[
+ \PP(K=k\mid s)=\frac{\phi(u)}{\sigma}
+ \left[1+\frac{1-2a}{6\sigma}(u^3-3u)
+       +O_a\!\left(\frac{1+|u|^6}{s}\right)\right]
+\]
+on $|u|\le s^{1/12}$. Indeed the cubic log term comes from expanding
+the binary relative entropy and the linear term from the square-root
+prefactor. The squared cubic term is covered by the remainder. The omitted
+tail is exponentially small in $s^{1/6}$ by the binomial concentration
+bound. Integrating over cells of width $1/\sigma$ centered at the lattice
+points gives total quadrature error $O(\sigma^{-2})$ by integrability of
+the second derivatives of the normal density and its polynomial multiples.
+The lower integration limit is $t-\psi(sa+t\sigma)/\sigma$. The integral of
+$(u^3-3u)\phi(u)$ from $t$ is $(t^2-1)\phi(t)$, proving
+\eqref{eq:local}, including exact lattice hits.
+
+For $0<a<1$ put $c=t\sqrt V$. Adding the two tails cancels the
+smooth correction. The remaining first-order term has the sign of a sum
+of two lattice corrections with arguments $\pm as+c\sqrt s$.
+
+\smallskip\noindent\textit{Rational allocation.} Write $a=A/B$ in lowest terms. Along a sequence
+$\lambda\to\infty$ with $c\sqrt\lambda\bmod 1\to\theta$,
+\[
+  \left((S_\lambda-\lambda)/\sqrt\lambda,
+        AS_\lambda\bmod B\right)\ \Longrightarrow\ (G,J),
+\]
+where $G$ is standard normal and $J$ is independent uniform on
+$\{0,\ldots,B-1\}$. Indeed each nonconstant residue Fourier mode has
+characteristic function of modulus
+$\exp\{\lambda(\cos(2\pi j A/B+u/\sqrt\lambda)-1)\}\to0$
+for fixed $u$ and $0<j<B$. Also
+$c\sqrt{S_\lambda}=c\sqrt\lambda+(c/2)(S_\lambda-\lambda)/\sqrt\lambda
++o_{\PP}(1)$. The limiting phase has no atoms. Averaging the sawtooth
+in \eqref{eq:local} therefore gives
+\[
+ L(\theta)=\frac1B\EE\psi\big(B\theta+(Bc/2)G\big),
+\]
+using $B^{-1}\sum_{j=0}^{B-1}\psi(x+j/B)=\psi(Bx)/B$.
+The replacement of $\sqrt{\lambda/s}$ by one in this expectation follows
+by concentration on $\lambda/2\le s\le 2\lambda$ and exponential bounds
+outside. Consequently
+\[
+ \lim\sqrt{\lambda V}\,\frac{\PP(W_a>t)-\sfN(t)}{\phi(t)}
+   =L(\theta)+\frac{(1-2a)(t^2-1)}6.
+\]
+Replacing $a$ by $1-a$ gives the opposite tail with the same $L$ and
+opposite smooth correction. The continuous periodic function $L$ has
+mean zero and a nonzero Fourier coefficient at frequency $B$, of magnitude
+$e^{-\pi^2 B^2 c^2/2}/(2\pi B)$. Thus it is positive at some phase,
+attainable by taking $\lambda=((j+\theta)/c)^2$. Add the tails for $h=2$
+or take the larger for $h=1$. Either choice gives a strict excess for a
+finite $\lambda$.
+
+\smallskip\noindent\textit{Irrational allocation.}
+We give the details since approximating $a$ by a fixed rational after
+taking a limit in $s$ would lose the correction. Choose infinitely many
+reduced continued fraction convergents $p/Q>a$ with
+$0<d=p/Q-a<Q^{-2}$. Define
+\[
+ U=\frac{c}{2d},\quad R=U\sqrt{U/Q},\quad
+ f_\pm(s)=\pm as+c\sqrt s,\quad \beta_\pm=\pm a+d .
+\]
+Thus $U\gg Q^2$ and $R\gg Q^{5/2}$, where implied constants may depend
+on $a,t$. The upper phase has rational derivative $p/Q$ at $U^2$.
+For $x=(s-U^2)/R$ in any fixed bounded interval Taylor's formula gives
+\begin{equation}\label{eq:phase}
+ f_\pm(s)=f_\pm(U^2)+\beta_\pm(s-U^2)-\frac{c x^2}{8Q}+o(Q^{-1}),
+\end{equation}
+since $R^2/U^3=1/Q$ and $R/U^2=1/\sqrt{UQ}$.
+
+Fix real $l<b$ to be chosen later. Average $\lambda$ uniformly over
+$[U^2+lR,U^2+bR]$ and write $w_s$ for the resulting probabilities of
+$S_\lambda=s$, denoting this mixture by $S$. Then $(S-U^2)/R$ converges
+in law to the uniform distribution on $[l,b]$. The probability outside
+$J=[l-1,b+1]$ in this coordinate is $O(\exp(-c_0 U/Q))$ for some
+$c_0>0$, by Poisson concentration. Also
+\begin{equation}\label{eq:variation}
+ \sup_s w_s\le ((b-l)R)^{-1},\qquad
+ \sum_{s\ge0}|w_{s+1}-w_s|\le 2/((b-l)R).
+\end{equation}
+Indeed the integral of a Poisson mass over all means is one and the
+derivative of the $(s+1)$st mass is the $s$th minus the $(s+1)$st.
+On $J$, $U/\sqrt s=1+O(R/U^2)=1+o(1/Q)$. Consequently the mixture
+two-sided tail minus $2\sfN(t)$ is
+\[
+ \frac{\phi(t)}{U\sqrt V}
+ \left[\EE\{\psi(f_+(S))+\psi(f_-(S))\}+o(1/Q)\right].
+\]
+Here the omitted Poisson tails are $o(1/(UQ))$, even if $U/Q^2$ is unbounded.
+
+We now compute the two scaled expectations along a common subsequence.
+For either phase $f$, write $\beta=f'(U^2)$. Suppose there are reduced
+integers $j/k$ with
+\[
+ k/Q\to\rho\in(0,\infty),\qquad R(k\beta-j)\to L,\qquad
+ kf(U^2)-jU^2\to\eta\pmod1 .
+\]
+Then
+\begin{equation}\label{eq:res}
+ Q\EE\psi(f(S))\ \longrightarrow\
+ \frac{1}{\rho(b-l)}\int_l^b\psi\big(\eta+Lx-\rho c x^2/8\big)\,dx .
+\end{equation}
+To verify this, partition the integers meeting $J$ into blocks of $k$
+successive integers, dropping incomplete end blocks at cost $O(k/R)$.
+Replace the probabilities within each block by their mean. The total
+error is at most $k$ times the variation in \eqref{eq:variation}, hence
+$o(1/Q)$. On a block with initial coordinate $x_0$, \eqref{eq:phase}
+gives $kf(s)-js=g(x_0)+o(1)$ uniformly, after subtraction of a common
+integer, where $g(x)=\eta+Lx-\rho c x^2/8$. With $g(x_0)$ frozen,
+permuting residues gives block mean $\psi(g(x_0))/k$.
+Away from the finitely many integer crossings of $g$ on $J$, the
+perturbation changes this by $o(1/k)$. Even near a crossing the error is
+$O(1/k)$, since at most one of $k$ equally spaced points can cross a jump.
+The limiting mass of shrinking neighborhoods vanishes by the uniform
+limit law. This proves \eqref{eq:res}.
+
+The plus phase always qualifies with $k=Q$, $\rho=1$, $L=0$, after
+passing to a subsequence for $\eta$. For the minus phase
+$\beta=-p/Q+2d$, so $\|j\beta\|\ge1/(2Q)$ for $1\le j\le Q/4$,
+where $\|\cdot\|$ is distance to the nearest integer. If for some fixed
+$A$ a further subsequence has $R\|k\beta\|$ bounded with $1\le k\le AQ$,
+reduce the nearest fraction. Its reduced denominator still exceeds $Q/4$
+by the preceding bound. Extract limits to obtain \eqref{eq:res}.
+Otherwise, for every fixed $A\ge1$,
+\[
+ \min_{1\le j\le AQ} R\|j\beta\|\ \longrightarrow\ \infty .
+\]
+In this case $Q\EE\psi(f_-(S))\to0$. Indeed, writing $e(x)=e^{2\pi ix}$,
+the Erd\H{o}s--Tur\'an bound \cite{ET} gives
+\[
+ |\EE\psi(f_-(S))|\ll (AQ)^{-1}
+     +\sum_{1\le j\le AQ} j^{-1}|\EE e(j f_-(S))|.
+\]
+This probability version follows by approximation by empirical measures
+on a truncated support and integration of the distribution function.
+On $J$, the total variation of $e(j(f_-(s)-\beta s))$ is $O_A(1)$,
+since $|f'_-(s)-\beta|=O(R/U^3)$. Partial summation against
+$e(j\beta s)$ using \eqref{eq:variation} bounds the expectation by
+$O_A(1/(R\|j\beta\|))$ plus the exponentially small omitted mass.
+The sum for $j\le Q/4$ is $O(Q\log Q/R)=o(1/Q)$ apart from this mass.
+Split the remaining indices into $O_A(1)$ blocks of length at most $Q/4$.
+The residues in each block have mutual spacing at least $1/(2Q)$.
+Except for the closest point to zero the reciprocals of their distances
+sum to $O(Q\log Q)$. The closest point contributes $o(1/Q)$ including
+the weight $1/(jR)$. First take the limit superior after multiplication
+by $Q$, then let $A$ tend to infinity.
+
+The subsequences and limiting polynomials were chosen independently of
+$[l,b]$. The scaled sum thus averages one or two functions
+$\rho^{-1}\psi(g(x))$ with strictly concave quadratic arguments.
+Take the term of largest coefficient and move to a sufficiently large
+$x$ where its argument crosses an integer downwards. Its right limit is
+half that coefficient. The other term, if present, has right limit
+strictly greater than minus half its coefficient, even at a simultaneous
+downward crossing. Both arguments are now decreasing. On a short interval
+to the right the sum is positive. Choose this interval as $[l,b]$.
+The mixture excess is strictly positive for large $Q$, so some individual
+mean has a strictly positive excess.
+
+\smallskip\noindent\textit{Endpoint allocations.}
+The Poisson mass expansion follows by the same Stirling argument with
+$\sigma=\sqrt\lambda$ and skew factor $1$ in place of $1-2a$.
+For nonintegral endpoints the two-sided excess equals
+\[
+ \frac{\phi(t)}{\sqrt\lambda}
+ [\psi(\lambda+t\sqrt\lambda)-\psi(\lambda-t\sqrt\lambda)]
+ +O_t(\lambda^{-1}).
+\]
+Take $\lambda=j+1/2$ along a sequence for which the fractional part of
+$t\sqrt\lambda$ tends to $1/4$. Such a sequence exists by unboundedness
+and vanishing increments. The bracket tends to $1/2$, as required.
+\end{proof}
+
+\subsection*{Explicit witnesses for equal groups}
+The general argument can produce very small excesses. At 5\% no Fourier
+estimate is needed. In the limiting experiment at $a=1/2$, for
+$(h,\lambda,b^2,L)=(1,10,25/9,30)$ and $(2,20,27/7,60)$, respectively,
+\[
+ h e^{-\lambda}\sum_{s=1}^L\frac{(\lambda/2)^s}{s!}
+ \sum_{2i-s\ge b\sqrt{s}}\binom{s}{i}
+ \quad\text{exceeds } .05191\ \text{and } .05031.
+\]
+This can be checked by bounding the exponential with its Taylor polynomial
+and a geometric remainder. Both barriers $b$ exceed the respective normal
+cutoffs $1.64485\ldots$ and $1.95996\ldots$. Here we use weak inequalities,
+which give a strict-tail bound at every slightly smaller cutoff.
+
+\section{From rare outcomes to uniform power comparisons}\label{sec:power}
+
+\begin{prop}[Limiting cutoff]\label{prop:cut}
+Set $c_\alpha(a)=\sup\{t>0:H_a(t)>\alpha\}$. This function is finite
+and continuous in $(a,\alpha)$ on $[0,1]\times(0,h/2)$ and exceeds $z$.
+Uniformly over the levels in Theorem~\ref{th:main}, for every sufficiently
+small $\epsilon>0$, once $\min(m,n)$ is sufficiently large,
+\[
+ \{T\ge c_\alpha(r)+\epsilon\}\subseteq\B
+ \subseteq\{T>c_\alpha(r)-\epsilon\}.
+\]
+Here test symbols also denote their rejection regions.
+\end{prop}
+\begin{proof}
+The second moments are at most one. Lemma~\ref{lem:excess} gives a
+finite witness at $z$ that still works slightly to its right by continuity
+of probabilities from below. Thus $z<c_\alpha(a)\le1/\sqrt\alpha$.
+
+We first show that $H_a(t)<\alpha$ whenever $t>c_\alpha(a)$.
+For $0<a<1$ the tails at fixed $t>0$ are continuous in $\lambda$,
+tending to zero and the relevant normal tail at zero and infinity.
+By strict excess a maximizing mean is positive and finite. Each signed
+tail decreases strictly in $t$ at that mean because the standardized
+values are dense. At total $s$ their spacing is $1/\sqrt{s a(1-a)}$
+and both extremes diverge in magnitude. Using a maximizer at the larger
+threshold proves strict decrease of $H_a$.
+
+At $a=0,1$, tails depend discontinuously on the mean. Again a maximizing
+sequence stays away from zero and infinity by strict excess and the
+Poisson central limit theorem. Pass to a limiting mean $\lambda_0$ and
+a fixed sign choice. The probability of the corresponding \emph{weak}
+tail there is at least $H_a(t)$. For any $0<t'<t$ that same count set
+is contained in the strict tail at $t'$ for all nearby means, by checking
+its finite boundary counts. Unless the set is the entire support, its
+probability increases on one side of $\lambda_0$. For one tail this
+follows by monotonicity. For a union of counts $\le i$ and $\ge j$ with
+$j\ge i+2$, its derivative is the Poisson mass at $j-1$ minus the mass
+at $i$. Their ratio increases strictly with the mean, precluding a local
+maximum. An empty lower tail is harmless. Hence $H_a(t')>H_a(t)$ or
+$H_a(t')=1$. Choosing $t'$ strictly between $c_\alpha(a)$ and $t$ proves
+the desired strict inequality for all allocations.
+
+Now let $\min(m,n)\to\infty$, $r\to a$ and the testing levels tend to
+$\alpha$. We classify possible subsequential null limits. For interior
+$a$, if $Nu(1-u)\to\infty$, the independent binomial contrast obeys
+the central limit theorem and the pooled variance is relatively consistent.
+Otherwise pass to a subsequence along which the expected total of successes
+or failures tends to some $\lambda\ge0$. For successes and $\lambda>0$,
+the counts tend to independent Poissons with means $a\lambda,(1-a)\lambda$.
+This gives $W_a$, including the convention at zero. Failures reverse its
+sign. At $\lambda=0$ the statistic tends to zero in probability.
+
+If $r\to0$ use $mu(1-u)$ in place of $Nu(1-u)$. Divergence again gives
+the normal limit. If $mu\to\lambda>0$ is finite then $X$ tends to
+$\Pois(\lambda)$, $rS\to\lambda$ in probability since its variance is
+at most $rmu$, and $S/N\to0$. This gives the stated endpoint law. If
+$mu\to0$, then $X=0$ with probability tending to one and
+$|Z|=\sqrt{rS/((1-r)(1-S/N))}$ there for $0<S<N$, which tends to zero.
+Failures give the other sign. Interchanging the groups covers $r\to1$.
+
+All finite positive mean limits just listed are attainable by choosing
+$u$ or $1-u$ equal to $\lambda/N$ in the interior and
+$\lambda/\min(m,n)$ at the endpoints. Thus for $0<t<c_\alpha(a)$ a
+strict-tail witness with probability exceeding $\alpha$ excludes all
+tables with $T\le t$ eventually. For $t>c_\alpha(a)$, take
+$c_\alpha(a)<t'<t$. Along any maximizing sequence the limiting upper
+probability of $\{T\ge t\}$ is bounded by the corresponding weak tail
+at $t$, hence by $H_a(t')<\alpha$, also for a normal limit.
+This proves both inclusions with the limiting cutoff.
+
+For clarity, the finite real threshold
+$\sup\{t>0:\sup_u\PP_u(T\ge t)>\alpha\}$, with empty supremum zero,
+therefore converges to $c_\alpha(a)$ along every such sequence.
+For $(a_j,\alpha_j)\to(a,\alpha)$ choose, separately for each $j$,
+a finite design with smaller group at least $j$, fraction within $1/j$
+of $a_j$ and threshold within $1/j$ of $c_{\alpha_j}(a_j)$ at level
+$\alpha_j$. The sequential conclusion proves continuity. Compactness
+now gives uniformity and the strictly positive minimum gap above $z$.
+\end{proof}
+
+\begin{lemma}[Conditional comparison]\label{lem:fisher}
+Write $\sigma_s^2=v s(1-s/N)$. As $\sigma_s\to\infty$ the conditional
+null law of $Z$ tends to the standard normal. For every small
+$\epsilon>0$, Fisher rejects for $T\ge z+\epsilon$ and accepts for
+$T\le z-\epsilon$ eventually, uniformly over designs, totals and levels
+as in Theorem~\ref{th:main}. Furthermore, for every $M$ there is an $R$
+such that for $\sigma_s<M$ a Fisher acceptance implies $D\le R$ in
+the one-sided case and $|D|\le R$ in the two-sided case.
+\end{lemma}
+\begin{proof}
+The conditional variance of $D$ is $\sigma_s^2 N/(N-1)$. On any fixed
+bounded range of $Z$, Stirling's formula for the hypergeometric masses gives
+\[
+ \sigma_s\PP_u(X=x\mid S=s)=\phi(Z)+o(1)
+\]
+uniformly. The four central cell counts $rs,(1-r)s,r(N-s),(1-r)(N-s)$
+change by $\pm D$. Their reciprocals sum to $1/\sigma_s^2$, so each
+count is at least $\sigma_s^2$. The cubic entropy remainder is therefore
+$O(|D|^3/\sigma_s^4)=O(1/\sigma_s)$ and the square-root factors give
+$1/(\sqrt{2\pi}\sigma_s)$ to relative error $o(1)$.
+Summation on compact intervals and Chebyshev's inequality give the normal
+limit. This proves the one-sided conclusion. The mass function is unimodal
+with a mode at $\lfloor(m+1)(s+1)/(N+2)\rfloor$, within a bounded distance
+of $rs$, by the adjacent mass ratio. For $|Z|\ge z+\epsilon$, every point
+with $|Z'|\le z+\epsilon/2$ has larger mass by the local estimate and
+unimodality. For $|Z|\le z-\epsilon$, every point with
+$|Z'|\ge z-\epsilon/2$ has smaller mass. Taking conditional probabilities
+proves both two-sided conclusions, with uniformity by compactness of the
+levels.
+
+For bounded $\sigma_s$, Chebyshev gives $\PP(|D|>R\mid S=s)\le2M^2/R^2$.
+This suffices for one side. A point outside that interval has mass at most
+$2M^2/R^2$. The contribution to its probability-ordered tail from inside
+the interval is at most $(2R+2)2M^2/R^2$ by counting integers.
+The sum is smaller than every allowed level for sufficiently large $R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Choose $t_i=z+i\epsilon$, $i=1,2,3$, with $t_3<c_\alpha(r)$ uniformly
+and positive uniform slack. For large $V_*$ both groups are large and
+$\B$ requires $T>t_3$. For $\sigma_s\ge M$, Fisher rejects if $T\ge t_1$.
+Thus $\B\setminus\F$ requires $\sigma_s<M$ and $\theta D\le|\theta|R$
+by Lemma~\ref{lem:fisher}. For $\sigma_s\ge M$ after increasing $M$ if
+needed, $t_1<Z<t_2$ lies in $\F\setminus\B$ and has conditional null
+probability at least $\delta>0$ uniformly. Use $-t_2<Z<-t_1$ for
+$\theta<0$.
+
+The likelihood relative to the common rate $q$ is $K\exp(\theta D)$
+for a constant $K>0$ independent of the counts. Take $M'\ge M$ so that
+$t_1M'\ge R$. Then
+\[
+ \PP_{p_1,p_2}(\F)-\PP_{p_1,p_2}(\B)
+ \ge K e^{|\theta|R}
+ \big[\delta\PP_q(\sigma_S\ge M')-\PP_q(\sigma_S<M)\big].
+\]
+Under $\PP_q$ the total is $\Bin(N,q)$. Except on a set of probability
+at most $4/(Nq)+4/(N(1-q))=4v/V_*$ both successes and failures
+are at least half their means. There $\sigma_S\ge\sqrt{V_*}/2$.
+This proves the asserted strict inequality. The same calculation gives
+$\sigma_S/\sqrt{V_*}\to1$ in probability when $V_*\to\infty$.
+
+Under the local alternatives the centered contrast divided by
+$\sqrt{Nv p(1-p)}$ tends to a standard normal by the independent
+binomial central limit theorem, also along sequences with vanishing
+allocation fraction. The pooled estimate tends to $p$ and
+$\sigma_S\to\infty$ in probability. The two threshold comparisons give
+the stated formulas by taking subsequences on which $r,\mu,\alpha$
+converge. The gap is positive by strict decrease of $g_h$ and compactness.
+
+For the final assertion put $A=|\theta|\sqrt{V_*}$ and let $b$ be $z$
+for Fisher or $c_\alpha(r)$ for Barnard. We show, for either miss event $M_0$,
+\[
+ \log\EE_q\big[e^{\theta D}\mathbf1_{M_0}\big]=b A+o(A).
+\]
+Fix small $\epsilon>0$ and restrict to totals with
+$\sigma_S/\sqrt{V_*}\in[1-\epsilon,1+\epsilon]$. On these totals
+the interval $b-2\epsilon<\operatorname{sgn}(\theta) Z<b-\epsilon$
+consists of misses and has conditional probability uniformly bounded
+below by a positive constant. This yields a lower bound
+$(b-2\epsilon)(1-\epsilon)A+O_\epsilon(1)$ for the log expectation.
+
+For all totals, on a miss we have
+$\theta D\le|\theta|((b+\epsilon)\sigma_S+R_\epsilon)$ by the threshold
+comparisons and the bounded-variance part of Lemma~\ref{lem:fisher}.
+Since $s\mapsto s(1-s/N)$ is 1-Lipschitz,
+\[
+ \sigma_S\le\sqrt{V_*}+v|S-Nq|/\sqrt{V_*}.
+\]
+Put $t=(b+\epsilon)v|\theta|/\sqrt{V_*}=o(1)$. For $|t|\le1$ the
+centered binomial log moment generating function is at most
+$C_0 Nq(1-q)t^2$ by bounding its second derivative. Hence
+\[
+ \log\EE_q e^{t|S-Nq|}\le\log 2+C_0 Nq(1-q)t^2
+     =O(1+v\theta^2)=o(A).
+\]
+The upper bound follows since $|\theta|R_\epsilon=o(A)$.
+Let $\epsilon\downarrow0$ and cancel $K$ between the two misses.
+At fixed distinct interior rates consistency also follows directly from
+$T\to\infty$ and $\sigma_S\to\infty$ in probability.
+\end{proof}
+
+\subsection*{A reversal in the other direction at the rare boundary}
+For the balanced two-sided 5\% comparison take $p_1=1/n$ and
+$p_2=.01/n$. We claim
+\[
+ \liminf_{n\to\infty}\big[\PP_{p_1,p_2}(\B)-\PP_{p_1,p_2}(\F)\big]>.0024 .
+\]
+To prove this, $H_{1/2}(2.23)<.05$ suffices for Barnard to reject $(5,0)$
+eventually since its score tends to $\sqrt5$. At total $s$ let
+$K\sim\Bin(s,1/2)$. For $1\le s<100$ the two-sided probability
+$\PP(|2K-s|\ge2.23\sqrt s)$ is below $.042$ except at $s=5$, where
+it equals $1/16$. These 99 integer sums are checked in \code{independent.py}.
+For $s\ge100$ let $d$ be the first feasible difference at least
+$2.23\sqrt s$. The first upper mass is bounded by
+\[
+ \sqrt{\frac{2}{\pi s}}\frac{\exp(1/(12s)-d^2/(2s))}
+ {\sqrt{1-(d/s)^2}}
+\]
+by Stirling's inequalities and the binary entropy bound.
+Successive ratios are at most $(s-d)/(s+d+2)$. Multiply the displayed
+bound by $(s+d+2)/(d+1)$ for both tails. Using $d/s\le .243$ and
+$d/\sqrt{s}\ge2.23$ gives less than $.042$.
+The Poisson probability of five is maximized at mean five and is below
+$.18$, proving the claim about $H_{1/2}$.
+
+For $s\le5$, even the smallest two-sided Fisher probability exceeds
+$.05$ eventually, since at positive $s$ it tends to $2^{1-s}$.
+The limiting gain is bounded below by the limiting probability of $(5,0)$
+less the entire probability of $S\ge6$, namely
+\[
+ e^{-1.01}/120-\PP(\Pois(1.01)\ge6)>.0024 .
+\]
+Thus the large-information hypothesis cannot simply be deleted.
+
+\subsection*{How large can the local difference be?}
+The table uses lower bounds $b\le c_\alpha$ and sets
+$\mu=(z+b)/2$. Its last column gives an upper bound on the limiting
+Barnard power. These comparisons use the ideal statistic.
+\begin{center}
+\small
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+Test & $m:n$ & $\alpha$ & $b$ & Fisher & Barnard, at most\\
+\midrule
+One-sided & $1:1$ & .05 & $5/3$ & .50435 & .49565\\
+Two-sided & $1:1$ & .05 & $\sqrt{27/7}$ & .50084 & .49925\\
+Two-sided & $1:7$ & .05 & $\sqrt{7}$ & .63417 & .36584\\
+Two-sided & $1:31$ & .01 & $\sqrt{31}$ & .93267 & .06734\\
+\bottomrule
+\end{tabular}
+\end{center}
+Values of Fisher power are rounded to the nearest shown digit and upper bounds are rounded up. The first two bounds follow from the explicit witnesses above.
+For $a=1/8$ and $\lambda=1.2$, the Poisson counts $(1,0),(2,0),(2,1)$
+have scores at least $\sqrt7$ and combined probability
+$e^{-1.2}(.15+.15^2(1+1.05)/2)>.0521$.
+For $a=1/32$ and $\lambda=1$, the single pair $(1,0)$ has score
+$\sqrt{31}$ and mass $1/(32e)>.01$. Apply the strict-tail definition
+just below each bound. The high-imbalance phenomenon has prior examples
+\cite{KA}. The first two rows illustrate its persistence under balance.
+
+\section{Power at shrinking significance levels}\label{sec:small}
+Equal sample sizes also allow an elementary large-deviation comparison.
+Use natural logarithms and binary entropy $H_2$. Define
+\[
+ f(t)=(1+t)\log(1+t)+(1-t)\log(1-t)\quad(0\le t\le1)
+\]
+by continuity. For $p_1>p_2$ in $(0,1)$ let $u=(p_1+p_2)/2$,
+$e=(p_1-p_2)/2$, $t=e/\sqrt{u(1-u)}$, and
+$I=2H_2(u)-H_2(p_1)-H_2(p_2)$.
+\begin{prop}
+For either side and $m=n$ the negative log $p$-values divided by $n$
+converge in probability to $I$ for Fisher and $f(t)$ for pooled Barnard.
+When $p_1+p_2\ne1$, $I>f(t)$. At any level $\alpha_n=\exp(-n\gamma)$
+with $f(t)<\gamma<I$, the two powers tend to one and zero, respectively.
+\end{prop}
+\begin{proof}
+First consider deterministic tables with proportions tending to
+$(p_1,p_2)$ and use hats for the corresponding empirical parameters.
+Fisher's tail lies between the observed conditional mass and $(n+1)$
+times that mass by symmetry and unimodality. The binomial coefficient
+bounds $e^{nH_2(k/n)}/(n+1)\le\binom nk\le e^{nH_2(k/n)}$ give rate $I$.
+
+At any table the largest null mass occurs at its pooled proportion and
+has rate $\widehat I$ up to $O(\log(n+1)/n)$, uniformly, by the same bounds.
+An entropy identity and Jensen's inequality give
+\[
+ I=u f(e/u)+(1-u)f(e/(1-u))\ \ge\ f(t).
+\]
+Indeed $x\mapsto f(\sqrt x)=\sum_{j\ge1}x^j/[j(2j-1)]$ is strictly convex.
+The inequality is strict when $u\ne1/2$ and $e>0$. It extends to boundary
+tables by continuity, with the absolute difference used for negative signs.
+The absolute score equals $\sqrt{2n}\,\widehat t$.
+Summing the null bound over at most $(n+1)^2$ tables in the tail gives
+the lower bound $f(t)$ on the limiting exponent. Conversely, under rate
+$1/2$ use the single table $(k,n-k)$ with
+$k=\lceil n(1+\widehat t)/2\rceil$. It belongs to the tail and has exponent
+tending to $f(t)$. The law of large numbers gives the result for random data.
+\end{proof}
+
+\section{What the default SciPy call returns}\label{sec:software}
+We ran Python 3.12.16 and NumPy 2.3.5 with SciPy 1.17.0 and 1.18.1.
+Both runs agreed on every displayed software result. Columns are groups.
+The default is a pooled two-sided test.
+\begin{verbatim}
+from scipy.stats import barnard_exact
+barnard_exact([[1, 0], [49, 200]]).pvalue   # 0.04608662362868489
+barnard_exact([[1, 0], [49, 200]], n=64).pvalue
+                                             # 0.0920319239195587
+\end{verbatim}
+The single observed table has probability $50(1/250)(249/250)^{249}>
+.07372$ at a common success rate $1/250$. Even this lower bound
+rules out the first answer. Section~\ref{sec:cert} gives an exact
+enclosure for the global maximum,
+\[
+ .09203192391 < p_B < .09203192393.
+\]
+With the default 32 Sobol points, the traced search used no interior
+argument closer than $1/32$ to either endpoint for this table. Its answer
+agrees with the tail at $1/2$ to within $10^{-14}$.
+A larger search found a maximum near $.005749$.
+\begin{center}
+\includegraphics[width=.9\linewidth]{tail.pdf}
+
+\small\textbf{Figure 1.} Null tail probability for $(1,0)$ in groups of 50 and 200.
+Dots show initial grid locations on the left half. The peak and its mirror fall between grid points.
+\end{center}
+The documentation acknowledges finite search accuracy \cite{Sci}.
+A prior issue \cite{Issue} reported a small error around a stationary
+point at $1/2$. A different issue \cite{Tie} concerned floating-point ties.
+We checked the exact inclusion mask against the actual mask passed to the
+optimizer for every outcome listed below.
+
+\smallskip\noindent\textit{Increasing the search budget.}
+For each budget in the table, on input $(X,Y)=(1,0)$ and the indicated
+design, both versions return a value below $.05$. Yet that table alone
+has probability $m(1-1/N)^{N-1}/N>.0735$ at common rate $1/N$.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Points & $(m,n)$ & Returned $p$ & Single null mass\\
+\midrule
+32 & $(50,200)$ & .04608662 & .07372338\\
+64 & $(100,400)$ & .04644674 & .07364955\\
+128 & $(200,800)$ & .04587306 & .07361270\\
+256 & $(400,1600)$ & .04601251 & .07359429\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are four finite executions. They do not assert an infinite family
+of failures of the local optimizer.
+
+\newpage\subsection*{A lower bound on the actual false-positive probability}
+Fix $(m,n)=(50,200)$ and $p_1=p_2=1/175$. The following events are disjoint.
+The last column uses rational global maximization, rounded for display.
+\begin{center}
+\begin{tabular}{@{}crr@{}}
+\toprule
+$(X,Y)$ & Default SciPy & Global tail maximum\\
+\midrule
+$(1,0)$ & .04608662 & .09203192\\
+$(2,0)$ & .01290626 & .01290626\\
+$(2,1)$ & .04339579 & .04562072\\
+$(3,0)$ & .00211909 & .00211909\\
+$(3,1)$ & .01655057 & .01655057\\
+$(3,2)$ & .02642084 & .02642084\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $A$ denote the six pairs. The measured default procedure rejects all
+six at level $.05$. Their total probability under this single null is
+\[
+ \frac{\sum_{(i,j)\in A}\binom{50}i\binom{200}j174^{250-i-j}}{175^{250}}
+ =.0918327657198\ldots .
+\]
+This is a lower bound on size, with no simulation error. The software
+observation is build-specific. The probability calculation is exact.
+
+For a second design take $(m,n)=(133,891)$ and $p_1=p_2=1/1024$.
+The five pairs $(1,0),(2,0),(3,0),(3,1),(3,2)$ all give default
+$p$-values below $.01$ and have total null probability
+$.05118491032\ldots$. For $(1,0)$ the software returns $.00965722\ldots$
+whereas the global maximum lies in $(.054982581,.054982583)$.
+Use \code{reproduce.py} to trace these calls and \code{verify.py} for
+the exact certificates. Neither run determines how often practitioners
+encounter such tables.
+
+\section{Certifying the maximum and choosing a grid}\label{sec:cert}
+For an observed nonzero score with counts $(i,j)$, include a candidate
+$(x,y)$ with $s=x+y$ in the two-sided tail exactly when $0<s<N$ and
+\[
+ (nx-my)^2(i+j)(N-i-j)\ \ge\ (ni-mj)^2s(N-s).
+\]
+For any fixed rejection region $R$, collecting terms by $s$ gives
+\begin{align*}
+ C_s&=\sum_{(x,y)\in R,\ x+y=s}\binom m x\binom n y,\\
+ P(u)&=\sum_{s=0}^N C_s u^s(1-u)^{N-s}
+     =\sum_{s=0}^N b_s\binom Ns u^s(1-u)^{N-s},\qquad
+ b_s=C_s/\binom Ns .
+\end{align*}
+The Bernstein basis is nonnegative and sums to one. Hence the maximum
+coefficient is an upper bound, and either endpoint gives a lower bound.
+Bisect by de Casteljau's rule. Replace adjacent coefficients by their
+averages until a single value remains. The left and reversed right edges
+of the resulting triangle give the child coefficients, by the binomial
+theorem. Bisect the interval with the largest upper bound until it differs
+from the largest sampled value by at most the tolerance. The maximum on
+the entire domain is enclosed. Termination follows since the largest
+adjacent coefficient difference on either child is at most half that of
+the parent, by taking differences in the averaging triangle. At depth
+$k$ the full spread is therefore at most $N2^{-k}$ times the original
+maximum adjacent difference. Only finitely many shallower intervals exist.
+The implementation uses a common integer denominator and binary shifts.
+Earlier work on polynomial maximization includes Shan et al.\ \cite{Shan}.
+
+For an independent upper certificate use symmetry and the odds
+$x=u/(1-u)\in[0,1]$. The tail is $A(x)/(1+x)^N$, with
+$A(x)=\sum_s C_s x^s$. On any subinterval the chord $L$ of $A$
+majorizes $A$ by convexity. The sign of the derivative of
+$L(x)/(1+x)^N$ is the sign of $(1+x)L'-NL$, an affine function.
+If it does not change sign, the endpoint values suffice. Otherwise
+compare the chord at both ends to the tangent of $U(1+x)^N$ at the
+midpoint, where $U$ is the proposed upper bound. If both comparisons
+hold, the entire interval is certified. Bisect any unresolved interval.
+A strict upper bound eventually passes by uniform convergence of chords
+and tangents. A sampled value supplies the lower bound.
+This second certificate checks both reported $(1,0)$ enclosures with
+rational arithmetic.
+
+\subsection*{How many evaluations are needed without local refinement?}
+Consider any nonzero polynomial of the preceding form with $C_s\ge0$.
+For a fixed grid $G$ containing 0 and 1 set $M_G=\max_{u\in G}P(u)$.
+A grid of $O(\sqrt{N/\varepsilon})$ points guarantees
+$\max P\le e^\varepsilon M_G$ for $0<\varepsilon\le1$.
+For any fixed such $\varepsilon$, the order $\sqrt N$ is necessary over
+this class for a predetermined grid returning its largest sampled value.
+
+To see the upper bound, let $u_*$ be an interior maximizer. The normalized
+summands at $u_*$ give a distribution on $s$ with mean $Nu_*$ by
+differentiation. Jensen's inequality applied to the likelihood ratio yields
+\[
+ P(w)\ge P(u_*)\exp\{-N\,\mathrm{KL}(\mathrm{Bern}(u_*)\Vert
+     \mathrm{Bern}(w))\}.
+\]
+On each half use $w=\sin^2\theta$ with angles spaced by at most
+$\sqrt{\varepsilon/N}/2$, including $\pi/4$.
+Choose the next point towards $1/2$. Then
+$|u_*-w|\le 2\sqrt{w(1-w)}\,|\arcsin\sqrt{u_*}-\theta|$ by monotonicity
+of the derivative towards the center. The relative entropy is at most
+$(u_*-w)^2/[w(1-w)]$ by $\log x\le x-1$. Endpoint maxima are sampled.
+For the lower bound take each single term $u^s(1-u)^{N-s}$.
+Its log loss at $w$ is exactly $N$ times the binary relative entropy from
+$s/N$ to $w$, at least $2N(s/N-w)^2$ by the second derivative in the first
+argument. Covering all $s/N$ gives the stated order.
+
+\smallskip
+\noindent\textbf{Uniform grids.} With $2\le k=o(N)$ equal intervals, a grid in $u$ can miss a
+nonvanishing fraction of the maximum even for actual pooled score tails.
+Take $m/N\to1/5$ and $(X,Y)=(1,0)$. The threshold tends to 2. Every
+interior grid sequence has $Nu(1-u)\to\infty$ so the largest sampled
+value tends to $2\sfN(2)\simeq .0455$ by the sequential normal limit.
+At $u=1/N$ the single observed table has mass tending to $1/(5e)>.0735$.
+The endpoints give zero. This last claim concerns a grid alone. SciPy adds
+a local optimizer, for which Section~\ref{sec:software} supplies finite
+execution evidence.
+
+\section{Formal verification and scope}\label{sec:formal}
+The Lean 4 development uses natural-number weights. At common rate $a/b$
+the weight of $x$ in a group of size $m$ is
+$\binom m x a^x(b-a)^{m-x}$, with denominator $b^m$. At level $1/k$
+the exact pooled rule requires the full tail times $k$ to be at most
+the denominator for all natural $a\le b$, $b>0$. This rational definition
+agrees with real maximization by density and polynomial continuity.
+The latter observation is the mathematical interpretation of the model.
+
+The theorem \code{balanced\_power\_gap} uses only the half-rate witness
+at $(13,0)$ and full conditional summation. Independently,
+\code{region42} proves the exact characterization from $(30,12)$ using
+two applications of summation by parts and a binomial identity. The
+kernel checks the coefficient arrays against the diagonal binomial sums.
+The theorem \code{exactGain42} gives the exact difference as an integer
+over $10^{168}$. The theorem \code{crossing42} checks both directions
+at the two alternatives. The theorems \code{sizeFivePercent} and
+\code{sizeOnePercent} bound the null rejection probabilities of any
+rule containing the displayed sets. The premises about the library
+decisions are experimental. The large finite 5\% examples and the
+polynomial enclosures have independent arithmetic checks. The asymptotic
+results are mathematical proofs in this paper and remain outside the
+Lean development. The \href{https://github.com/vltanh/lean4-scipy-barnard}{companion repository}
+contains the sources, independent checks, versioned transcripts and
+the literature audit.
+
+\section{What was already known?}
+\textit{The claim being tested.}
+Barnard's name covers several orderings of tables. Fay and Hunsberger
+\cite{FH} distinguish the original CSM method from the general
+unconditional construction. The balanced pooled assertion appears
+explicitly in two software manuals \cite{Java,R}. SciPy's example makes
+a broader assertion \cite{Sci}. In contrast, the abstract of the
+original paper \cite{SS} limits its comparison to three levels and a
+finite set of sample sizes. Schlag \cite{Sch} records that restriction.
+The 42-per-group example uses a smaller level and our 5\% examples use
+larger samples. We make no claim of an error within the original range.
+
+\smallskip\noindent\textit{Power comparisons.}
+Mehta and Hilton \cite{MH} discuss the competition between discreteness
+and maximization. Mehta and Senchaudhuri \cite{MS} favor the former
+explanation for $2\times2$ tables. Berger \cite{Ber} already found
+unequal-size exceptions. Mehrotra, Chan and Berger \cite{MCB} distinguish
+the generally favorable performance of pooled tests from the guaranteed
+containment for Boschloo's ordering. Kang and Ahn \cite{KA} explicitly
+retain the balanced belief while showing large losses at extreme
+imbalance. We therefore claim no priority for a power reversal under
+imbalance, nor for the observation that different orderings can behave
+differently. Other constructions include nuisance integration \cite{AV}
+and integer optimization of average power \cite{Baas}. Changing either
+the nuisance rule or the ordering changes the target of comparison.
+
+\smallskip\noindent\textit{The closest antecedent.}
+Loh \cite{Loh} studied limiting size bounds for Pearson's statistic.
+Kang, Lee and Park \cite{KLP} computed asymptotic lower bounds.
+Kang and Ahn \cite[Table II]{KA} report a lower bound of $.053$ at
+balance for the nominal 5\% Pearson test. The square of our pooled
+statistic is precisely Pearson's statistic. This is important evidence
+against a broad priority claim. A strict boundary excess persisting to
+the right of the normal quantile, combined with a conditional normal
+limit, already implies local power loss. Our explicit witnesses establish
+that slack directly. The main additional steps are strict excess at
+\emph{every} positive threshold for \emph{every} limiting fraction,
+continuity of the limiting cutoff including vanishing fractions, and a
+likelihood comparison uniform even for alternatives whose two powers
+approach one. The latter conclusion cannot follow from their common
+limit alone.
+
+\smallskip\noindent\textit{Computation and priority.}
+Shan et al.\ \cite{Shan} already studied accuracy problems in grid
+maximization. Reports \cite{Tie,Issue} document earlier SciPy failures.
+Our software evidence quantifies rejection probability for complete
+finite sets of outcomes at conventional levels. The grid bound in
+Section~\ref{sec:cert} concerns predetermined sampling without refinement.
+We found no earlier explicit statement of the balanced uniform reversal
+in the sources examined. Bibliographic and full-text coverage is
+incomplete, and we do not assert absolute priority. The lattice excess
+can be very small. The finite sample sizes are sufficient examples,
+without a minimality or typicality claim.
+
+\newpage\begin{thebibliography}{99}\small
+\bibitem{Java} Apache Commons Statistics, \href{https://commons.apache.org/proper/commons-statistics/commons-statistics-inference/apidocs/org/apache/commons/statistics/inference/UnconditionedExactTest.Method.html}{\emph{UnconditionedExactTest.Method}}, entry
+\code{Z\_POOLED}, source lines 170--174.
+\bibitem{AV} M. Araujo-Voces and V. Quesada, \href{https://arxiv.org/abs/2110.14315}{An exact, unconditional, nuisance-agnostic test for contingency tables}, arXiv:2110.14315 (2021).
+\bibitem{Baas} S. Baas, Y. Racah, E. Berkman and S. S. Villar, \href{https://arxiv.org/abs/2503.13689}{An integer programming-based approach to construct exact two-sample binomial tests with maximum power}, arXiv:2503.13689v4 (2026).
+\bibitem{Ber} R. L. Berger, \href{https://www.public.asu.edu/~rlberge1/papers/comp2x2.pdf}{\emph{Power comparison of exact unconditional tests for comparing two binomial proportions}}, Institute of Statistics Mimeo Series 2266, North Carolina State University, 1994.
+\bibitem{Bos} R. D. Boschloo, Raised conditional level of significance for the $2\times2$-table when testing the equality of two probabilities, Statistica Neerlandica \textbf{24} (1970), 1--9.
+\bibitem{R} P. Calhoun, \href{https://cran.r-project.org/web/packages/Exact/Exact.pdf}{\emph{Exact: Unconditional Exact Test}}, R reference manual, \code{exact.test}, Details.
+\bibitem{ET} P. Erd\H{o}s and P. Tur\'an, \href{https://users.renyi.hu/~p_erdos/1948-02.pdf}{On a problem in the theory of uniform distribution, I}, Indag. Math. \textbf{10} (1948), 370--378.
+\bibitem{FH} M. P. Fay and S. A. Hunsberger, \href{https://arxiv.org/abs/1904.05416}{Practical valid inferences for the two-sample binomial problem}, Stat. Surv. \textbf{15} (2021).
+\bibitem{KA} S.-H. Kang and C. W. Ahn, \href{https://doi.org/10.1002/sim.3055}{Tests for the homogeneity of two binomial proportions in extremely unbalanced $2\times 2$ contingency tables}, Stat. Med. \textbf{27} (2008), 2524--2535.
+\bibitem{KLP} S.-H. Kang, Y. Lee and E. Park, \href{https://doi.org/10.1016/j.csda.2006.03.006}{The sizes of the three popular asymptotic tests for testing homogeneity of two binomial proportions}, Comput. Statist. Data Anal. \textbf{51} (2006), 710--722.
+\bibitem{Loh} W.-Y. Loh, \href{https://doi.org/10.1214/aos/1176347389}{Bounds on the size of the $\chi^2$-test of independence in a contingency table}, Ann. Statist. \textbf{17} (1989), 1709--1722.
+\bibitem{MH} C. R. Mehta and J. F. Hilton, Exact power of conditional and unconditional tests: going beyond the $2\times2$ contingency table, Amer. Statist. \textbf{47} (1993), 91--98.
+\bibitem{MS} C. R. Mehta and P. Senchaudhuri, \href{https://www.nbi.dk/~petersen/Teaching/Stat2009/Barnard_ExactTest_TwoBinomials.pdf}{\emph{Conditional versus unconditional exact tests for comparing two binomials}}, Cytel, 2003, pp. 1--5.
+\bibitem{MCB} D. V. Mehrotra, I. S. F. Chan and R. L. Berger, \href{https://www.public.asu.edu/~rlberge1/papers/biometrics03.pdf}{A cautionary note on exact unconditional inference for a difference between two independent binomial proportions}, Biometrics \textbf{59} (2003), 441--450.
+\bibitem{Sch} K. H. Schlag, \href{https://homepage.univie.ac.at/karl.schlag/research/statistics/exacthypothesistesting8.pdf}{\emph{Exact hypothesis testing without assumptions: New and old results not only for experimental game theory}}, working paper, October 11, 2013.
+\bibitem{Sci} SciPy, \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.barnard_exact.html}{\code{scipy.stats.barnard\_exact}}, parameter \code{n}, Notes and Examples.
+See also \href{https://github.com/scipy/scipy/blob/v1.18.1/scipy/stats/_hypotests.py}{version 1.18.1 source}.
+\bibitem{Tie} SciPy issue \href{https://github.com/scipy/scipy/issues/18798}{\#18798}, numerical inaccuracy in \code{barnard\_exact}, 2023.
+\bibitem{Issue} SciPy issue \href{https://github.com/scipy/scipy/issues/26850}{\#26850}, local minimum at $1/2$ with the default sampling budget, 2026. See also \href{https://github.com/scipy/scipy/pull/26898}{pull request \#26898}.
+\bibitem{Shan} G. Shan, L. Kang, M. Xiao, H. Zhang and T. Jiang, \href{https://doi.org/10.1080/00949655.2018.1425690}{Accurate unconditional $p$-values for a two-arm study with binary endpoints}, J. Stat. Comput. Simul. \textbf{88} (2018), 1200--1210.
+\bibitem{SS} S. Suissa and J. J. Shuster, \href{https://doi.org/10.2307/2981892}{Exact unconditional sample sizes for the $2\times2$ binomial trial}, J. Roy. Statist. Soc. Ser. A \textbf{148} (1985), 317--327.
+\end{thebibliography}
+\end{document}

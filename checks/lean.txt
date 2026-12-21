@@ -1,0 +1,22 @@
+ℹ [3/12] Replayed Barnard.Power
+info: Barnard/Power.lean:43:0: 'Barnard.balanced_power_gap' depends on axioms: [propext, Quot.sound]
+ℹ [4/12] Replayed Barnard.Exact
+info: Barnard/Exact.lean:25:0: 'Barnard.reversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Barnard/Exact.lean:26:0: 'Barnard.alt_normalized' does not depend on any axioms
+ℹ [5/12] Replayed Barnard.Size
+info: Barnard/Size.lean:66:0: 'Barnard.firstTable50' depends on axioms: [propext]
+info: Barnard/Size.lean:67:0: 'Barnard.firstTable133' depends on axioms: [propext]
+info: Barnard/Size.lean:68:0: 'Barnard.sizeFivePercent' depends on axioms: [propext]
+info: Barnard/Size.lean:69:0: 'Barnard.sizeOnePercent' depends on axioms: [propext]
+ℹ [7/12] Replayed Barnard.Cutoff
+info: Barnard/Cutoff.lean:62:0: 'Barnard.coeffs' depends on axioms: [propext, Quot.sound]
+info: Barnard/Cutoff.lean:63:0: 'Barnard.diagBound' depends on axioms: [propext, Quot.sound]
+info: Barnard/Cutoff.lean:64:0: 'Barnard.nextWitness' does not depend on any axioms
+ℹ [9/12] Replayed Barnard.Region
+info: Barnard/Region.lean:137:0: 'Barnard.exactGain42' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Barnard/Region.lean:138:0: 'Barnard.region42' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Barnard/Region.lean:139:0: 'Barnard.exactMass42' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [10/12] Built Barnard.Crossing (70s)
+info: Barnard/Crossing.lean:27:0: 'Barnard.crossing42' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [11/12] Built Barnard (642ms)
+Build completed successfully (12 jobs).

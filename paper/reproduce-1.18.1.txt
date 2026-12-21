@@ -1,0 +1,23 @@
+Python 3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ] NumPy 2.3.5 SciPy 1.18.1
+Default public function BarnardExactResult(statistic=np.float64(2.004012040140506), pvalue=np.float64(0.04608662362868489))
+64 points BarnardExactResult(statistic=np.float64(2.004012040140506), pvalue=np.float64(0.0920319239195587))
+[[13, 0], [29, 42]] SignificanceResult(statistic=inf, pvalue=np.float64(8.155466402534788e-05)) BarnardExactResult(statistic=np.float64(3.921770224036697), pvalue=np.float64(0.00010725295533344433))
+Fisher edge rejections at 0.0001 for Y=0 [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]
+Barnard edge rejections at 0.0001 for Y=0 [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]
+sample sizes = 50, 200    null rate = 1/175    alpha = 0.05
+[[1, 0], [49, 200]] default 0.04608662362868489 exact mask confirmed, closest interior evaluation to an endpoint 0.03125
+[[2, 0], [48, 200]] default 0.012906256324733903 exact mask confirmed, closest interior evaluation to an endpoint 1.734723475976807e-18
+[[2, 1], [48, 199]] default 0.04339579026309232 exact mask confirmed, closest interior evaluation to an endpoint 0.02211582660675049
+[[3, 0], [47, 200]] default 0.0021190874981778544 exact mask confirmed, closest interior evaluation to an endpoint 2.7755575615628914e-17
+[[3, 1], [47, 199]] default 0.016550568898546943 exact mask confirmed, closest interior evaluation to an endpoint 3.469446951953614e-18
+[[3, 2], [47, 198]] default 0.026420838283587027 exact mask confirmed, closest interior evaluation to an endpoint 1.2398970739013748e-12
+Rejected outcomes in list [(1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2)]
+Exact lower bound on size, printed as a decimal 0.09183276571980804
+sample sizes = 133, 891    null rate = 1/1024    alpha = 0.01
+[[1, 0], [132, 891]] default 0.00965722211081339 exact mask confirmed, closest interior evaluation to an endpoint 0.027964532375335693
+[[2, 0], [131, 891]] default 0.005991235306926569 exact mask confirmed, closest interior evaluation to an endpoint 4.336808689942018e-19
+[[3, 0], [130, 891]] default 0.0005624025830770041 exact mask confirmed, closest interior evaluation to an endpoint 2.6645352591003757e-15
+[[3, 1], [130, 890]] default 0.0026706777223236573 exact mask confirmed, closest interior evaluation to an endpoint 1.545430450278218e-13
+[[3, 2], [130, 889]] default 0.008030979383727738 exact mask confirmed, closest interior evaluation to an endpoint 3.469446951953614e-18
+Rejected outcomes in list [(1, 0), (2, 0), (3, 0), (3, 1), (3, 2)]
+Exact lower bound on size, printed as a decimal 0.051184910328770476
