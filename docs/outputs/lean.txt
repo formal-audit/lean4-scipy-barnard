@@ -1,0 +1,12 @@
+BarnardChallenge.sizeFivePercent: [propext, Classical.choice, Quot.sound]
+BarnardChallenge.crossing42: [propext, Classical.choice, Quot.sound]
+BarnardChallenge.cutoff42: [propext, Classical.choice, Quot.sound]
+BarnardChallenge.firstTable133: [propext]
+BarnardChallenge.alt_normalized: []
+BarnardChallenge.sizeOnePercent: [propext, Classical.choice, Quot.sound]
+BarnardChallenge.disagreements42: [propext, Classical.choice, Quot.sound]
+BarnardChallenge.firstTable50: [propext]
+BarnardChallenge.exactGain42: [propext, Classical.choice, Quot.sound]
+BarnardChallenge.balanced_power_gap: [propext, Classical.choice, Quot.sound]
+BarnardChallenge.edge42: [propext, Classical.choice, Quot.sound]
+Axiom audit passed.

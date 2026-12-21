@@ -1,6 +1,10 @@
 name = "barnard"
 version = "1.0.0"
-defaultTargets = ["Barnard"]
+defaultTargets = ["Barnard", "Palomar"]
 
 [[lean_lib]]
 name = "Barnard"
+
+[[lean_lib]]
+name = "Palomar"
+roots = ["Palomar.Challenge", "Palomar.Solution"]

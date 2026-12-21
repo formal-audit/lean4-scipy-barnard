@@ -1,7 +1,13 @@
-import Barnard.Binomial
-import Barnard.Exact
-import Barnard.Size
+module
+
+public import Barnard.Binomial
+public import Barnard.Exact
+public import Barnard.Size
+
+@[expose] public section
+
 namespace Barnard
+
 open scoped Classical
 
 theorem total_add (f g : Nat → Nat) (n : Nat) :
@@ -26,29 +32,29 @@ theorem total_flip (f : Nat → Nat → Nat) (m n : Nat) :
     rw [ih, total_add]
 
 theorem shifted (f : Nat → Nat) (m n : Nat) :
-    total (fun j => f (m+j)) n ≤ total f (m+n) := by
+    total (fun j => f (m + j)) n ≤ total f (m + n) := by
   induction n with
   | zero => exact Nat.zero_le _
   | succ n ih =>
     rw [Nat.add_succ]
     exact Nat.add_le_add_right ih _
 
-def term (s x : Nat) := if x ≤ s ∧ strict42 x (s-x) then
-  choose 42 x * choose 42 (s-x) else 0
+def term (s x : Nat) := if x ≤ s ∧ strict42 x (s - x) then
+  choose 42 x * choose 42 (s - x) else 0
 
 theorem cell {x y : Nat} (a b : Nat) (hx : x ≤ 42) (hy : y ≤ 42) :
     10000 * (if strict42 x y then bin 42 a b x * bin 42 a b y else 0) =
-    10000 * term (x+y) x * geo 84 a (b-a) (x+y) := by
+    10000 * term (x + y) x * geo 84 a (b - a) (x + y) := by
   simp only [term, Nat.le_add_right, Nat.add_sub_cancel_left, true_and]
   split
-  · simp only [bin, geo, Nat.pow_add, show 84-(x+y) = (42-x)+(42-y) by omega]
+  · simp only [bin, geo, Nat.pow_add, show 84 - (x + y) = (42 - x) + (42 - y) by omega]
     ac_rfl
   · simp
 
 theorem toDiagonal (a b : Nat) :
     10000 * power 42 42 a b a b strict42 ≤
-    dot (fun i => 10000 * cnt i) (geo 84 a (b-a)) 85 := by
-  let f := fun x s => 10000 * term s x * geo 84 a (b-a) s
+    dot (fun i => 10000 * cnt i) (geo 84 a (b - a)) 85 := by
+  let f := fun x s => 10000 * term s x * geo 84 a (b - a) s
   apply Nat.le_trans (m := total (fun x => total (f x) 85) 43)
   · unfold power weigh rect
     rw [total_scale]
@@ -62,7 +68,7 @@ theorem toDiagonal (a b : Nat) :
   · rw [total_flip]
     apply total_mono
     intro i hi
-    change _ ≤ 10000 * cnt i * geo 84 a (b-a) i
+    change _ ≤ 10000 * cnt i * geo 84 a (b - a) i
     rw [(coeffs i hi).1, Nat.mul_comm _ (geo _ _ _ _)]
     unfold diag42
     simp only [total_scale]
@@ -72,7 +78,7 @@ theorem toDiagonal (a b : Nat) :
     exact Nat.le_of_eq (by ac_rfl)
 
 theorem arbitraryBound (a b : Nat) :
-    dot (fun i => 10000 * cnt i) (geo 84 a b) 85 ≤ (a+b)^84 := by
+    dot (fun i => 10000 * cnt i) (geo 84 a b) 85 ≤ (a + b) ^ 84 := by
   rcases Nat.le_total a b with h|h
   · exact Nat.le_trans (diagBound h) (Nat.le_of_eq (fullMass a b))
   · rw [Nat.add_comm a b]
@@ -81,12 +87,12 @@ theorem arbitraryBound (a b : Nat) :
     rw [total_reverse 84]
     apply total_mono
     intro i hi
-    simp only [geo, ← (coeffs i hi).2.2.1, show 84-(84-i) = i by omega]
+    simp only [geo, ← (coeffs i hi).2.2.1, show 84 - (84 - i) = i by omega]
     exact Nat.le_of_eq (by ac_rfl)
 
 theorem valid42 {a b : Nat} (hab : a ≤ b) :
-    10000 * power 42 42 a b a b strict42 ≤ b^42*b^42 := by
-  have h := Nat.le_trans (toDiagonal a b) (arbitraryBound a (b-a))
+    10000 * power 42 42 a b a b strict42 ≤ b ^ 42 * b ^ 42 := by
+  have h := Nat.le_trans (toDiagonal a b) (arbitraryBound a (b - a))
   rw [Nat.add_sub_of_le hab] at h
   rw [← Nat.pow_add]
   exact h
@@ -115,6 +121,15 @@ theorem region42 {x y : Nat} (hx : x ≤ 42) (hy : y ≤ 42) :
       _ ≤ num i j * den 42 x y * den 42 30 12 := Nat.mul_le_mul_right _ hu
       _ = _ := by ac_rfl
 
+/-- Strict pooled cutoff in terms of the success counts and their sum. -/
+theorem cutoff42 {x y : Nat} (hx : x ≤ 42) (hy : y ≤ 42) :
+    exactPooled 42 10000 x y = true ↔
+      9 * ((x + y) * (84 - (x + y))) < 49 * (sep x y) ^ 2 := by
+  rw [region42 hx hy, strict42, decide_eq_true_eq]
+  change 324 * max 1 ((x + y) * (84 - (x + y))) < (sep x y) ^ 2 * 1764 ↔ _
+  generalize (x + y) * (84 - (x + y)) = s
+  omega
+
 theorem exactMass42 : alt (exactPooled 42 10000) = alt strict42 := by
   apply Nat.le_antisymm
   · apply weigh_mono
@@ -125,16 +140,10 @@ theorem exactMass42 : alt (exactPooled 42 10000) = alt strict42 := by
 set_option maxRecDepth 20000
 set_option maxHeartbeats 20000000
 
-def exactGapNum : Nat :=
-  125611243056016612493176448909150226852385798483577323767709619777476551509069680657570809578770032882783277064751684900173327774451589243123620641376356628136258289592
-
-/-- Exact advantage in units of 10^(-168). -/
+/-- Exact advantage in units of 10 ^ (-168). -/
 theorem exactGain42 :
     alt (exactPooled 42 10000) + exactGapNum = alt (fisher 42 10000) := by
   rw [exactMass42]
   decide +kernel
 
-#print axioms exactGain42
-#print axioms region42
-#print axioms exactMass42
 end Barnard

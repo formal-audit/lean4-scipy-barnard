@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,booktabs,microtype,xcolor,graphicx}
 \definecolor{ink}{HTML}{164C60}
 \usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={When Fisher's exact test beats pooled Barnard testing}}
+\hypersetup{pdfauthor={The-Anh Vu-Le},pdftitle={When Fisher's exact test beats pooled Barnard testing}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{prop}[theorem]{Proposition}
@@ -23,7 +23,8 @@
 \setlength\emergencystretch{1em}
 \raggedbottom
 \title[When Fisher's exact test beats pooled Barnard testing]{When Fisher's exact test beats pooled Barnard testing}
-\date{Research draft, December 20, 2026}
+\author{The-Anh Vu-Le}
+\date{December 21, 2026}
 \begin{document}
 \begin{abstract}
 When two groups have equal size, does the pooled version of Barnard's
@@ -39,8 +40,8 @@ cutoff, the local power loss and the leading log ratio of miss probabilities.
 A Lean 4 proof certifies a finite balanced power gap above 12.56 percentage
 points at level $10^{-4}$. We give separate finite examples at 5\%.
 A numerical issue has a different consequence. In two tested versions of
-SciPy, the default call on groups of 50 and 200 rejects a true null at
-least 9.18\% of the time at a nominal 5\%.
+SciPy, with groups of 50 and 200 and a common success rate of $1/175$,
+the default test rejects at least 9.18\% of the time at a nominal 5\%.
 \end{abstract}
 \maketitle
 
@@ -63,7 +64,7 @@ state the balanced version for the pooled statistic \cite{R,Java}.
 We test this generalization. Our examples leave the 1985 numerical range intact.
 
 \smallskip
-\noindent\textbf{Two separate findings.}
+\noindent\textbf{Power and size.}
 The mathematical comparison uses exact maximization throughout.
 Section~\ref{sec:finite} gives finite counterexamples.
 Sections~\ref{sec:poisson}--\ref{sec:power} prove an eventual reversal
@@ -147,7 +148,7 @@ conditional $p$-value. Its unconditional $p$-value is bounded above by that
 conditional $p$-value by averaging conditional validity over $S$.
 This familiar containment argument remains valid for matched conventions.
 
-\section{Three finite power certificates}\label{sec:finite}
+\section{Finite power certificates}\label{sec:finite}
 In this section write $m=n$ and $d=X-Y$, so $Z=d/\sqrt{S(1-S/(2n))}$.
 The integer programs \code{verify.py} and \code{independent.py} check
 the finite bounds by separate implementations. Decimal values are rounded.
@@ -168,14 +169,13 @@ All rejections must therefore lie in
 \[
  E=\{(i,j):49(i-j)^2>9s(84-s)\}.
 \]
-We now show $\B=E$. For $s=0,\ldots,84$ set
+To prove $\B=E$, it suffices to bound the null mass of $E$. For $s=0,\ldots,84$ set
 \[
  C_s=\sum_{i+j=s,\ (i,j)\in E}\binom{42}i\binom{42}j,\qquad
  A_s=\binom{84}s-10^4 C_s,\qquad B_s=\sum_{i=0}^s A_i.
 \]
 The certificate is just $B_{84}\ge0$ and
-$\sum_{i=0}^s B_i\ge0$ for $0\le s<84$. These 85 integer comparisons
-are checked in Lean and independently in Python. For $0\le u\le1/2$,
+$\sum_{i=0}^s B_i\ge0$ for $0\le s<84$. Lean and Python check these inequalities independently. For $0\le u\le1/2$,
 $w_s=u^s(1-u)^{84-s}$ is decreasing and convex in the discrete sense.
 Thus
 \[
@@ -402,7 +402,7 @@ two-sided tail minus $2\sfN(t)$ is
 \]
 Here the omitted Poisson tails are $o(1/(UQ))$, even if $U/Q^2$ is unbounded.
 
-We now compute the two scaled expectations along a common subsequence.
+The scaled expectations admit a common subsequence as follows.
 For either phase $f$, write $\beta=f'(U^2)$. Suppose there are reduced
 integers $j/k$ with
 \[
@@ -466,7 +466,7 @@ Take the term of largest coefficient and move to a sufficiently large
 $x$ where its argument crosses an integer downwards. Its right limit is
 half that coefficient. The other term, if present, has right limit
 strictly greater than minus half its coefficient, even at a simultaneous
-downward crossing. Both arguments are now decreasing. On a short interval
+downward crossing. At such a point both arguments decrease. On a short interval
 to the right the sum is positive. Choose this interval as $[l,b]$.
 The mixture excess is strictly positive for large $Q$, so some individual
 mean has a strictly positive excess.
@@ -541,7 +541,7 @@ maximum. An empty lower tail is harmless. Hence $H_a(t')>H_a(t)$ or
 $H_a(t')=1$. Choosing $t'$ strictly between $c_\alpha(a)$ and $t$ proves
 the desired strict inequality for all allocations.
 
-Now let $\min(m,n)\to\infty$, $r\to a$ and the testing levels tend to
+Let $\min(m,n)\to\infty$, $r\to a$ and the testing levels tend to
 $\alpha$. We classify possible subsequential null limits. For interior
 $a$, if $Nu(1-u)\to\infty$, the independent binomial contrast obeys
 the central limit theorem and the pooled variance is relatively consistent.
@@ -576,7 +576,7 @@ For $(a_j,\alpha_j)\to(a,\alpha)$ choose, separately for each $j$,
 a finite design with smaller group at least $j$, fraction within $1/j$
 of $a_j$ and threshold within $1/j$ of $c_{\alpha_j}(a_j)$ at level
 $\alpha_j$. The sequential conclusion proves continuity. Compactness
-now gives uniformity and the strictly positive minimum gap above $z$.
+gives uniformity and the strictly positive minimum gap above $z$.
 \end{proof}
 
 \begin{lemma}[Conditional comparison]\label{lem:fisher}
@@ -730,14 +730,14 @@ Two-sided & $1:31$ & .01 & $\sqrt{31}$ & .93267 & .06734\\
 \bottomrule
 \end{tabular}
 \end{center}
-Values of Fisher power are rounded to the nearest shown digit and upper bounds are rounded up. The first two bounds follow from the explicit witnesses above.
+Values of Fisher power are rounded to the nearest shown digit and upper bounds are rounded up. The balanced bounds follow from the explicit witnesses above.
 For $a=1/8$ and $\lambda=1.2$, the Poisson counts $(1,0),(2,0),(2,1)$
 have scores at least $\sqrt7$ and combined probability
 $e^{-1.2}(.15+.15^2(1+1.05)/2)>.0521$.
 For $a=1/32$ and $\lambda=1$, the single pair $(1,0)$ has score
 $\sqrt{31}$ and mass $1/(32e)>.01$. Apply the strict-tail definition
 just below each bound. The high-imbalance phenomenon has prior examples
-\cite{KA}. The first two rows illustrate its persistence under balance.
+\cite{KA}. The effect persists under balance.
 
 \section{Power at shrinking significance levels}\label{sec:small}
 Equal sample sizes also allow an elementary large-deviation comparison.
@@ -748,7 +748,7 @@ Use natural logarithms and binary entropy $H_2$. Define
 by continuity. For $p_1>p_2$ in $(0,1)$ let $u=(p_1+p_2)/2$,
 $e=(p_1-p_2)/2$, $t=e/\sqrt{u(1-u)}$, and
 $I=2H_2(u)-H_2(p_1)-H_2(p_2)$.
-\begin{prop}
+\begin{prop}[Exponential rates]\label{prop:rates}
 For either side and $m=n$ the negative log $p$-values divided by $n$
 converge in probability to $I$ for Fisher and $f(t)$ for pooled Barnard.
 When $p_1+p_2\ne1$, $I>f(t)$. At any level $\alpha_n=\exp(-n\gamma)$
@@ -828,10 +828,10 @@ Points & $(m,n)$ & Returned $p$ & Single null mass\\
 \bottomrule
 \end{tabular}
 \end{center}
-These are four finite executions. They do not assert an infinite family
-of failures of the local optimizer.
+These executions establish failures for the listed designs and budgets.
+They leave open the behavior of the local optimizer along infinite sequences.
 
-\newpage\subsection*{A lower bound on the actual false-positive probability}
+\subsection*{A lower bound on the actual false-positive probability}
 Fix $(m,n)=(50,200)$ and $p_1=p_2=1/175$. The following events are disjoint.
 The last column uses rational global maximization, rounded for display.
 \begin{center}
@@ -959,7 +959,9 @@ at $(13,0)$ and full conditional summation. Independently,
 \code{region42} proves the exact characterization from $(30,12)$ using
 two applications of summation by parts and a binomial identity. The
 kernel checks the coefficient arrays against the diagonal binomial sums.
-The theorem \code{exactGain42} gives the exact difference as an integer
+The theorem \code{cutoff42} gives the quadratic inequality for $E$,
+and \code{disagreements42} characterizes the Fisher-only tables and bounds
+$Y$ at pooled-only tables. The theorem \code{exactGain42} gives the exact difference as an integer
 over $10^{168}$. The theorem \code{crossing42} checks both directions
 at the two alternatives. The theorems \code{sizeFivePercent} and
 \code{sizeOnePercent} bound the null rejection probabilities of any
@@ -971,15 +973,14 @@ Lean development. The \href{https://github.com/vltanh/lean4-scipy-barnard}{compa
 contains the sources, independent checks, versioned transcripts and
 the literature audit.
 
-\section{What was already known?}
+\section{Prior work}
 \textit{The claim being tested.}
-Barnard's name covers several orderings of tables. Fay and Hunsberger
+Barnard's unconditional construction \cite{Barnard45,Barnard47} admits several orderings of tables. Fay and Hunsberger
 \cite{FH} distinguish the original CSM method from the general
 unconditional construction. The balanced pooled assertion appears
-explicitly in two software manuals \cite{Java,R}. SciPy's example makes
-a broader assertion \cite{Sci}. In contrast, the abstract of the
-original paper \cite{SS} limits its comparison to three levels and a
-finite set of sample sizes. Schlag \cite{Sch} records that restriction.
+explicitly in the Apache and R manuals \cite{Java,R}. SciPy's example makes
+a broader assertion \cite{Sci}. Suissa and Shuster \cite{SS} specify
+$\alpha=.01,.025,.05$ and $10\le n\le150$ in their abstract. Schlag \cite{Sch} records that restriction.
 The 42-per-group example uses a smaller level and our 5\% examples use
 larger samples. We make no claim of an error within the original range.
 
@@ -987,15 +988,18 @@ larger samples. We make no claim of an error within the original range.
 Mehta and Hilton \cite{MH} discuss the competition between discreteness
 and maximization. Mehta and Senchaudhuri \cite{MS} favor the former
 explanation for $2\times2$ tables. Berger \cite{Ber} already found
-unequal-size exceptions. Mehrotra, Chan and Berger \cite{MCB} distinguish
+unequal-size exceptions. At group sizes $(80,20)$ Fisher wins on about 32\%
+of his grid of alternatives. Mehrotra, Chan and Berger \cite{MCB} distinguish
 the generally favorable performance of pooled tests from the guaranteed
 containment for Boschloo's ordering. Kang and Ahn \cite{KA} explicitly
 retain the balanced belief while showing large losses at extreme
 imbalance. We therefore claim no priority for a power reversal under
 imbalance, nor for the observation that different orderings can behave
-differently. Other constructions include nuisance integration \cite{AV}
-and integer optimization of average power \cite{Baas}. Changing either
-the nuisance rule or the ordering changes the target of comparison.
+differently. Korn and Freidlin \cite{KF} use Boschloo's guarantee in
+trial design. Berger and Boos \cite{BB} restrict the nuisance search to
+a confidence set and add an allowance for noncoverage. Other constructions
+include nuisance integration \cite{AV} and integer optimization of average
+power \cite{Baas}. Each choice changes the test being compared.
 
 \smallskip\noindent\textit{The closest antecedent.}
 Loh \cite{Loh} studied limiting size bounds for Pearson's statistic.
@@ -1013,34 +1017,45 @@ likelihood comparison uniform even for alternatives whose two powers
 approach one. The latter conclusion cannot follow from their common
 limit alone.
 
-\smallskip\noindent\textit{Computation and priority.}
-Shan et al.\ \cite{Shan} already studied accuracy problems in grid
-maximization. Reports \cite{Tie,Issue} document earlier SciPy failures.
-Our software evidence quantifies rejection probability for complete
-finite sets of outcomes at conventional levels. The grid bound in
-Section~\ref{sec:cert} concerns predetermined sampling without refinement.
-We found no earlier explicit statement of the balanced uniform reversal
-in the sources examined. Bibliographic and full-text coverage is
-incomplete, and we do not assert absolute priority. The lattice excess
-can be very small. The finite sample sizes are sufficient examples,
-without a minimality or typicality claim.
+\smallskip\noindent\textit{Exponential rates.}
+For the two-sided Fisher statistic, Mori and Kawamura
+\cite[Theorem 3]{MK} relate $-\log p_F/N$ to empirical mutual information
+for fixed table dimensions and positive limiting cell shares. In our
+balanced notation the limiting mutual information is $I/2$ and $N=2n$.
+Proposition~\ref{prop:rates} compares this rate with the pooled exponent
+$f(t)$ on the per-group scale and gives the intervening range of levels.
 
-\newpage\begin{thebibliography}{99}\small
+\smallskip\noindent\textit{Computation and priority.}
+Shan et al.\ \cite{Shan} studied accuracy problems in grid maximization.
+Jiang et al.\ \cite{Jiang} compare fixed-point iteration with grid and
+polynomial methods. SciPy reports \cite{Tie,Issue} concern ties and
+missed maxima. Section~\ref{sec:software} bounds size from observed
+rejections. The grid bounds in Section~\ref{sec:cert} concern sampling
+without refinement. The sources examined give no explicit balanced
+uniform reversal. Priority and minimal sample sizes remain open.
+
+\begin{thebibliography}{99}\small
 \bibitem{Java} Apache Commons Statistics, \href{https://commons.apache.org/proper/commons-statistics/commons-statistics-inference/apidocs/org/apache/commons/statistics/inference/UnconditionedExactTest.Method.html}{\emph{UnconditionedExactTest.Method}}, entry
-\code{Z\_POOLED}, source lines 170--174.
+\code{Z\_POOLED}.
 \bibitem{AV} M. Araujo-Voces and V. Quesada, \href{https://arxiv.org/abs/2110.14315}{An exact, unconditional, nuisance-agnostic test for contingency tables}, arXiv:2110.14315 (2021).
 \bibitem{Baas} S. Baas, Y. Racah, E. Berkman and S. S. Villar, \href{https://arxiv.org/abs/2503.13689}{An integer programming-based approach to construct exact two-sample binomial tests with maximum power}, arXiv:2503.13689v4 (2026).
+\bibitem{Barnard45} G. A. Barnard, \href{https://doi.org/10.1038/156177a0}{A new test for $2\times2$ tables}, Nature \textbf{156} (1945), 177.
+\bibitem{Barnard47} G. A. Barnard, \href{https://doi.org/10.1093/biomet/34.1-2.123}{Significance tests for $2\times2$ tables}, Biometrika \textbf{34} (1947), 123--138.
 \bibitem{Ber} R. L. Berger, \href{https://www.public.asu.edu/~rlberge1/papers/comp2x2.pdf}{\emph{Power comparison of exact unconditional tests for comparing two binomial proportions}}, Institute of Statistics Mimeo Series 2266, North Carolina State University, 1994.
-\bibitem{Bos} R. D. Boschloo, Raised conditional level of significance for the $2\times2$-table when testing the equality of two probabilities, Statistica Neerlandica \textbf{24} (1970), 1--9.
+\bibitem{BB} R. L. Berger and D. D. Boos, \href{https://doi.org/10.1080/01621459.1994.10476836}{$P$ values maximized over a confidence set for the nuisance parameter}, J. Amer. Statist. Assoc. \textbf{89} (1994), 1012--1016.
+\bibitem{Bos} R. D. Boschloo, \href{https://doi.org/10.1111/j.1467-9574.1970.tb00104.x}{Raised conditional level of significance for the $2\times2$-table when testing the equality of two probabilities}, Statistica Neerlandica \textbf{24} (1970), 1--9.
 \bibitem{R} P. Calhoun, \href{https://cran.r-project.org/web/packages/Exact/Exact.pdf}{\emph{Exact: Unconditional Exact Test}}, R reference manual, \code{exact.test}, Details.
 \bibitem{ET} P. Erd\H{o}s and P. Tur\'an, \href{https://users.renyi.hu/~p_erdos/1948-02.pdf}{On a problem in the theory of uniform distribution, I}, Indag. Math. \textbf{10} (1948), 370--378.
-\bibitem{FH} M. P. Fay and S. A. Hunsberger, \href{https://arxiv.org/abs/1904.05416}{Practical valid inferences for the two-sample binomial problem}, Stat. Surv. \textbf{15} (2021).
+\bibitem{FH} M. P. Fay and S. A. Hunsberger, \href{https://arxiv.org/abs/1904.05416}{Practical valid inferences for the two-sample binomial problem}, Stat. Surv. \textbf{15} (2021), 72--110.
+\bibitem{Jiang} T. Jiang, T. Chen, X. Meng, H. Meng and M. Xiao, \href{https://thermalscience.rs/pdfs/papers-2021/TSCI200220129J.pdf}{A new method for calculating $p$-value under unconditional exact test}, Thermal Science \textbf{25} (2021), 2385--2397.
 \bibitem{KA} S.-H. Kang and C. W. Ahn, \href{https://doi.org/10.1002/sim.3055}{Tests for the homogeneity of two binomial proportions in extremely unbalanced $2\times 2$ contingency tables}, Stat. Med. \textbf{27} (2008), 2524--2535.
 \bibitem{KLP} S.-H. Kang, Y. Lee and E. Park, \href{https://doi.org/10.1016/j.csda.2006.03.006}{The sizes of the three popular asymptotic tests for testing homogeneity of two binomial proportions}, Comput. Statist. Data Anal. \textbf{51} (2006), 710--722.
+\bibitem{KF} E. L. Korn and B. Freidlin, \href{https://doi.org/10.1002/sim.10115}{Design of randomized clinical trials with a binary endpoint: Conditional versus unconditional analyses of a two-by-two table}, Stat. Med. \textbf{43} (2024), 3109--3123.
 \bibitem{Loh} W.-Y. Loh, \href{https://doi.org/10.1214/aos/1176347389}{Bounds on the size of the $\chi^2$-test of independence in a contingency table}, Ann. Statist. \textbf{17} (1989), 1709--1722.
-\bibitem{MH} C. R. Mehta and J. F. Hilton, Exact power of conditional and unconditional tests: going beyond the $2\times2$ contingency table, Amer. Statist. \textbf{47} (1993), 91--98.
+\bibitem{MH} C. R. Mehta and J. F. Hilton, \href{https://doi.org/10.1080/00031305.1993.10475946}{Exact power of conditional and unconditional tests: going beyond the $2\times2$ contingency table}, Amer. Statist. \textbf{47} (1993), 91--98.
 \bibitem{MS} C. R. Mehta and P. Senchaudhuri, \href{https://www.nbi.dk/~petersen/Teaching/Stat2009/Barnard_ExactTest_TwoBinomials.pdf}{\emph{Conditional versus unconditional exact tests for comparing two binomials}}, Cytel, 2003, pp. 1--5.
-\bibitem{MCB} D. V. Mehrotra, I. S. F. Chan and R. L. Berger, \href{https://www.public.asu.edu/~rlberge1/papers/biometrics03.pdf}{A cautionary note on exact unconditional inference for a difference between two independent binomial proportions}, Biometrics \textbf{59} (2003), 441--450.
+\bibitem{MCB} D. V. Mehrotra, I. S. F. Chan and R. L. Berger, \href{https://doi.org/10.1111/1541-0420.00051}{A cautionary note on exact unconditional inference for a difference between two independent binomial proportions}, Biometrics \textbf{59} (2003), 441--450.
+\bibitem{MK} T. Mori and T. Kawamura, \href{https://arxiv.org/abs/2308.14735v2}{Logarithmic asymptotic relations between $p$-values and mutual information}, arXiv:2308.14735v2 (2026).
 \bibitem{Sch} K. H. Schlag, \href{https://homepage.univie.ac.at/karl.schlag/research/statistics/exacthypothesistesting8.pdf}{\emph{Exact hypothesis testing without assumptions: New and old results not only for experimental game theory}}, working paper, October 11, 2013.
 \bibitem{Sci} SciPy, \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.barnard_exact.html}{\code{scipy.stats.barnard\_exact}}, parameter \code{n}, Notes and Examples.
 See also \href{https://github.com/scipy/scipy/blob/v1.18.1/scipy/stats/_hypotests.py}{version 1.18.1 source}.

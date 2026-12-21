@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "definition_names": [],
+  "enable_nanoda": true,
+  "theorem_names": [
+    "BarnardChallenge.edge42",
+    "BarnardChallenge.cutoff42",
+    "BarnardChallenge.disagreements42",
+    "BarnardChallenge.alt_normalized",
+    "BarnardChallenge.balanced_power_gap",
+    "BarnardChallenge.exactGain42",
+    "BarnardChallenge.crossing42",
+    "BarnardChallenge.firstTable50",
+    "BarnardChallenge.sizeFivePercent",
+    "BarnardChallenge.firstTable133",
+    "BarnardChallenge.sizeOnePercent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

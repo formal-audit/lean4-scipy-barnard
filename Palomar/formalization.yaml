@@ -1,0 +1,165 @@
+version: "v0.4"
+
+project:
+  name: Finite power reversals for Fisher's exact test and pooled Barnard testing
+  description: >-
+    For independent binomial samples of size 42 at level 1/10000, the
+    two-sided probability-ordered Fisher test has a power advantage of
+    more than 12.561124 percentage points at rates 0.30 and 0.001 over
+    every rule that rejects only when the pooled score tail is calibrated
+    at every rational common rate. At rates 0.71 and 0.29 the maximal
+    pooled rule leads by more than 7.67 points. The proof gives its full
+    rejection region and the exact numerator of the first power difference.
+
+
+    Separate finite inequalities give lower bounds on null rejection
+    probabilities for any rule rejecting specified outcomes. The bounds
+    exceed 9.183 percent for groups of 50 and 200 and 5.118 percent for
+    groups of 133 and 891. Applying them to SciPy depends on observed
+    decisions. The formal results concern finite sums of binomial weights.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.ST, stat.ME]
+  msc2020: ["62F03", "62H17", "62-08"]
+
+sources:
+  - title: When Fisher's exact test beats pooled Barnard testing
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    relationship: other
+    location: docs/paper/main.pdf
+    note: >-
+      Sections 2 and 6 give the finite results. Section 8 specifies
+      the rational-rate interpretation and the scope of the Lean proofs.
+  - title: Exact unconditional sample sizes for the 2 times 2 binomial trial
+    authors: [Samy Suissa, Jonathan J. Shuster]
+    type: article
+    location: https://doi.org/10.2307/2981892
+    relationship: background
+    note: The balanced comparison in the abstract specifies a finite set of levels and sample sizes.
+  - title: Tests for the homogeneity of two binomial proportions in extremely unbalanced 2 × 2 contingency tables
+    authors: [S.-H. Kang, C. W. Ahn]
+    type: article
+    location: https://doi.org/10.1002/sim.3055
+    relationship: background
+    note: Power reversals under severe imbalance and evidence on boundary nulls.
+  - title: scipy.stats.barnard_exact
+    type: software documentation
+    location: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.barnard_exact.html
+    relationship: background
+    note: Pooled score convention and numerical decisions investigated in the manuscript.
+
+related_formalizations:
+  - id: https://github.com/ssm123ssm/statClaim
+    relationship: independent
+    note: FisherComputation and FisherPower formalize exact Fisher decisions and power. Consulted for comparison.
+  - id: https://github.com/CheyLoveday/ExactCIs-public
+    relationship: independent
+    note: BoschlooValidity uses directional nuisance suprema in odds-ratio inference. Consulted for comparison.
+
+status:
+  scope: >-
+    The balanced results use two-sided tests and include ties. Lean proves
+    the strict quadratic pooled cutoff, the disagreement characterization,
+    normalization at the first alternative, the power inequalities and
+    exact first gain. The size implications take rejection of the specified
+    tables as hypotheses. SciPy execution, real polynomial continuity,
+    the rectangle estimate, the large balanced designs, analytic limits,
+    polynomial enclosures and grid theorems are outside this formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex CLI 0.178.0
+      tool_setup: >-
+        Local Lean 4.37.1 with Std, kernel decision procedures and Comparator.
+        The formalize-math-paper workflow v4.8.1 guided integration,
+        statement review, independent arithmetic checks and source comparison.
+      cost:
+        wall_time: not tracked across the original development
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Preserve the exact tests, distinguish proof scope and compare prior work.
+  spend_usd: not tracked
+  notes: The maintainer directed the preparation and chose the license. See docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    Lean compares integer numerators over explicit denominators and
+    quantifies over rational common rates. The manuscript extends that
+    calibration to real rates by continuity. The bounds for the software
+    examples apply to any rule with the stated rejections, which are
+    measured separately for SciPy 1.17.0 and 1.18.1.
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated review of test conventions, power and size arithmetic, and literature overlap
+  notes: The review is automated. The manuscript's asymptotic proofs have no Lean certification.
+
+alignment:
+  namespace: BarnardChallenge
+  statements:
+    - source: "Section 2, table (13,0)"
+      lean: BarnardChallenge.edge42
+      module: Palomar.Solution
+      status: proved
+      note: Fisher rejects and every calibrated rule accepts.
+    - source: "Section 2, region E"
+      lean: BarnardChallenge.cutoff42
+      module: Palomar.Solution
+      status: proved
+      note: Strict cutoff for every feasible pair, including degenerate totals.
+    - source: "Section 2, differences of rejection regions"
+      lean: BarnardChallenge.disagreements42
+      module: Palomar.Solution
+      status: proved
+      note: Exact Fisher-only set and Y at least 3 for pooled-only outcomes.
+    - source: "Section 2, denominator"
+      lean: BarnardChallenge.alt_normalized
+      module: Palomar.Solution
+      status: proved
+      note: Always rejecting gives total weight 10^168.
+    - source: "Section 2, calibrated rules"
+      lean: BarnardChallenge.balanced_power_gap
+      module: Palomar.Solution
+      status: proved
+      note: Any calibrated rule loses by more than 0.12561124 in power at (0.30, 0.001).
+    - source: "Section 2, exact difference"
+      lean: BarnardChallenge.exactGain42
+      module: Palomar.Solution
+      status: proved
+      note: The numerator exactGapNum is defined in the Challenge.
+    - source: "Section 2, crossing of powers"
+      lean: BarnardChallenge.crossing42
+      module: Palomar.Solution
+      status: proved
+      note: The ideal pooled test wins at (0.71, 0.29) at the same level and design.
+    - source: "Section 6, single outcome with sizes 50 and 200"
+      lean: BarnardChallenge.firstTable50
+      module: Palomar.Solution
+      status: proved
+      note: Rejection at (1,0) suffices at rate 1/250.
+    - source: "Section 6, nominal 5 percent"
+      lean: BarnardChallenge.sizeFivePercent
+      module: Palomar.Solution
+      status: proved
+      note: Inclusion of the specified event suffices at rate 1/175.
+    - source: "Section 6, single outcome with sizes 133 and 891"
+      lean: BarnardChallenge.firstTable133
+      module: Palomar.Solution
+      status: proved
+      note: Rejection at (1,0) suffices at rate 1/1024.
+    - source: "Section 6, nominal 1 percent"
+      lean: BarnardChallenge.sizeOnePercent
+      module: Palomar.Solution
+      status: proved
+      note: Inclusion of the specified event suffices at rate 1/1024.

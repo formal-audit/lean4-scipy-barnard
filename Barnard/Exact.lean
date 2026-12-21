@@ -1,12 +1,12 @@
-import Barnard.Power
+module
+
+public import Barnard.Power
+
+@[expose] public section
 
 namespace Barnard
-open scoped Classical
 
-/-- Maximal calibrated decision rule using all rational nulls. -/
-noncomputable def exactPooled (n k : Nat) : Rule := fun x y =>
-  decide (∀ a b : Nat, 0 < b → a ≤ b →
-    k * power n n a b a b (tail n x y) ≤ b^n * b^n)
+open scoped Classical
 
 theorem exactCalibrated (n k : Nat) : Calibrated n k (exactPooled n k) := by
   intro x y _ _ hr
@@ -22,6 +22,4 @@ set_option maxHeartbeats 20000000
 
 theorem alt_normalized : alt (fun _ _ => true) = base := by decide +kernel
 
-#print axioms reversal
-#print axioms alt_normalized
 end Barnard

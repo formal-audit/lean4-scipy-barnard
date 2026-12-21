@@ -9,3 +9,8 @@ __pycache__/
 *.xdv
 *.synctex.gz
 .venv/
+/notes/
+.ruff_cache/
+*.fls
+*.fdb_latexmk
+*.trace

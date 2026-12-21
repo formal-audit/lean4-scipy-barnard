@@ -1,20 +1,21 @@
-import Barnard.Model
+module
+
+public import Barnard.Model
+
+@[expose] public section
 
 namespace Barnard
+
+def envelope : Rule := fun x y =>
+  decide (num 13 0 * den 42 x y < num x y * den 42 13 0)
 
 set_option maxRecDepth 20000
 set_option maxHeartbeats 20000000
 
-/-- Denominator for independent rates 3/10 and 1/1000 with 42 trials each. -/
-def base := 10^42 * 1000^42
-def alt (r : Rule) := power 42 42 3 10 1 1000 r
-def envelope : Rule := fun x y =>
-  decide (num 13 0 * den 42 x y < num x y * den 42 13 0)
-
 theorem fish13 : fisher 42 10000 13 0 = true := by decide +kernel
 
 theorem halfNull :
-    2^42 * 2^42 < 10000 * power 42 42 1 2 1 2 (tail 42 13 0) := by
+    2 ^ 42 * 2 ^ 42 < 10000 * power 42 42 1 2 1 2 (tail 42 13 0) := by
   decide +kernel
 
 theorem excludes13 {r : Rule} (h : Calibrated 42 10000 r) :
@@ -40,5 +41,4 @@ theorem balanced_power_gap (r : Rule) (h : Calibrated 42 10000 r) :
   have hF := fisherBound
   omega
 
-#print axioms balanced_power_gap
 end Barnard
