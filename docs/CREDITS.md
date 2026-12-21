@@ -1,6 +1,6 @@
 # Credits
 
-The-Anh Vu-Le maintains the project. The [manuscript](paper/main.pdf), finite Lean proofs, exact arithmetic and SciPy experiments originate in the [research draft](https://github.com/vltanh/lean4-scipy-barnard/commit/ab3420eb30aa0b602fdda721538459f1e57deb21). The [literature review](prior-work.md) describes the statistical and formal precedents.
+The-Anh Vu-Le maintains the project. The [manuscript](paper/main.pdf), finite Lean proofs, exact arithmetic and SciPy experiments originate in the [research draft](https://github.com/formal-audit/lean4-scipy-barnard/commit/ab3420eb30aa0b602fdda721538459f1e57deb21). The [literature review](prior-work.md) describes the statistical and formal precedents.
 
 ## Preparation and review on 21 December 2026
 

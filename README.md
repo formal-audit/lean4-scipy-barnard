@@ -1,6 +1,6 @@
 # When Fisher’s exact test beats pooled Barnard testing, in Lean 4
 
-[![Lean Action CI](https://github.com/vltanh/lean4-scipy-barnard/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-scipy-barnard/actions/workflows/lean.yml?query=branch%3Amain)
+[![Lean Action CI](https://github.com/formal-audit/lean4-scipy-barnard/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/formal-audit/lean4-scipy-barnard/actions/workflows/lean.yml?query=branch%3Amain)
 
 With **42 observations per group** at level $10^{-4}$, Fisher’s exact test can beat the pooled Barnard test by **12.56 percentage points**. Change only the success rates and the pooled test can win by **7.68 points**. Both comparisons use exact two-sided tests.
 
